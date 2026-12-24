@@ -7,7 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const HELPER = path.join(__dirname, '../../helper');
-const SOURCES = ['keys.c'].map(file => path.join(HELPER, file));
+const SOURCES = ['main.c', 'bell.c', 'volume_keys.c', 'keypad_light.c'].map(file => path.join(HELPER, 'keys', file));
 const WRAPPED = ['open', 'close', 'access', 'unlink', 'opendir', 'fopen', 'write', 'ioctl', 'inotify_add_watch',
   'syscall', 'mlockall', 'poll', 'ppoll', 'clock_gettime', 'clock_nanosleep'];
 const LIMIT = 10000;    // ms: no program and no wait takes longer
