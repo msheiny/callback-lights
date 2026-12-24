@@ -105,6 +105,8 @@ tasks.named('test') {
   systemProperty 'user.timezone', 'UTC'
   systemProperty 'user.language', 'en'
   systemProperty 'user.country', 'US'
+  // With -Dgoldens.write=true the screen tests write their golden files instead of comparing: see ScreenGoldens.
+  systemProperty 'goldens.write', providers.systemProperty('goldens.write').getOrElse('false')
   maxHeapSize = '2g'
   testLogging {
     events 'failed', 'skipped'
