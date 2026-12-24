@@ -126,7 +126,7 @@ public final class Updates {
     return isOn() && files.isHelperInstalled() && Version.isNewer(latest(), files.helperVersion());
   }
 
-  /** What there is to download; empty when all is up to date. The helper carries the app of the same version. */
+  /** What there is to download, if anything. The helper carries the app of the same version. */
   public List<Download> downloads() {
     List<Download> downloads = new ArrayList<>();
     String title = "Lights " + latest() + " is out";

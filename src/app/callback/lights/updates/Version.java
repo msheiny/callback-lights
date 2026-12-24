@@ -18,7 +18,7 @@ final class Version {
     }
   }
 
-  /** Whether a is a later version than b. Parts that are missing count as 0; an unknown (empty) a is not newer. */
+  /** Whether a is a later version than b. Missing parts count as 0. An unknown version (empty) is not newer. */
   static boolean isNewer(String a, String b) {
     if (a.isEmpty()) return false;
     String[] partsA = a.split("\\.");

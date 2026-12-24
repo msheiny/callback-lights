@@ -23,4 +23,7 @@ public final class HelperAccess {
 
   /** "on", "off", or empty when never touched. */
   public static String chosenWifi(Context context) { return new Tweaks(new HelperFiles(context)).chosenWifi(); }
+
+  /** Seconds in words. */
+  public static String duration(int seconds) { return BatteryStats.duration(seconds); }
 }

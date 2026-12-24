@@ -89,8 +89,10 @@ public final class ContactBook {
   private List<Entry> entries() {
     List<Entry> entries = new ArrayList<>();
     Map<Long, String> namesAtSource = new HashMap<>();
-    try (Cursor sources = query(RawContacts.CONTENT_URI, RawContacts._ID, RawContacts.DISPLAY_NAME_PRIMARY);
-         Cursor phones = query(Phone.CONTENT_URI, Phone.RAW_CONTACT_ID, Phone.DISPLAY_NAME_PRIMARY, Phone.NUMBER)) {
+    String[] sourceColumns = {RawContacts._ID, RawContacts.DISPLAY_NAME_PRIMARY};
+    String[] phoneColumns = {Phone.RAW_CONTACT_ID, Phone.DISPLAY_NAME_PRIMARY, Phone.NUMBER};
+    try (Cursor sources = query(RawContacts.CONTENT_URI, sourceColumns);
+         Cursor phones = query(Phone.CONTENT_URI, phoneColumns)) {
       while (sources != null && sources.moveToNext()) {
         namesAtSource.put(sources.getLong(0), trimmed(sources.getString(1)));
       }
@@ -123,7 +125,9 @@ public final class ContactBook {
     return names;
   }
 
-  private Cursor query(Uri table, String... columns) { return resolver.query(table, columns, null, null, null); }
+  private Cursor query(Uri table, String... columns) {
+    return resolver.query(table, columns, null, null, null);
+  }
 
   /** The contacts are another app's: it can fail in any way, and then there are just fewer names. */
   private static void logFailure(RuntimeException e) {

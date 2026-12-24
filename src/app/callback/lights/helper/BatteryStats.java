@@ -15,7 +15,8 @@ public final class BatteryStats {
 
   /** What can wake the phone, as the helper calls it, and the words for it in the same order. */
   private static final String[] WAKE_REASONS = {"wifi", "mobile", "battery", "alarm", "other"};
-  private static final String[] WAKE_WORDS = {"Wi-Fi", "Mobile network", "Battery check", "Alarms", "Other things"};
+  private static final String[] WAKE_WORDS =
+    {"Wi-Fi", "Mobile network", "Battery check", "Alarms", "Other things"};
 
   private final Map<String, Integer> counts;
 
@@ -38,8 +39,18 @@ public final class BatteryStats {
 
   private int count(String name) { return counts.getOrDefault(name, 0); }
 
-  public int secondsUnplugged() { return count("since"); }
+  private int secondsUnplugged() { return count("since"); }
 
+  /** Such as "3 h 5 min". */
+  public String timeUnplugged() { return duration(secondsUnplugged()); }
+
+  static String duration(int seconds) {
+    int hours = seconds / 3600;
+    int minutes = seconds / 60 % 60;
+    return hours > 0 ? hours + " h " + minutes + " min" : minutes + " min";
+  }
+
+  /** Whether there is enough to show. */
   public boolean isEnough() { return secondsUnplugged() >= ENOUGH_SECONDS; }
 
   public int percentUsed() { return Math.max(0, count("used")); }
@@ -48,6 +59,7 @@ public final class BatteryStats {
     return Math.max(0, 100 - Math.round(count("awake") * 100f / secondsUnplugged()));
   }
 
+  /** Real ones: each sleep ends in one. */
   public int wakeUpsPerHour() { return Math.round(count("sleeps") * SECONDS_PER_HOUR / secondsUnplugged()); }
 
   /** How long a full battery would last at this rate, in words. */

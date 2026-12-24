@@ -40,11 +40,6 @@ public final class KeypadTyping {
     text += letter;
   }
 
-  public void clear() {
-    lastKey = NONE;
-    text = "";
-  }
-
   /** Removes the last letter. There has to be one. */
   public void erase() {
     lastKey = NONE;

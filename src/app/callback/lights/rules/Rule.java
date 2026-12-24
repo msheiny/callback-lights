@@ -14,7 +14,8 @@ public final class Rule {
   public static final int FADE = 2;
   public static final int CHASE = 3;
 
-  /** The value of time for a rule without a fixed end. Smaller values are indexes into SECONDS. */
+  // Values of time: an index into SECONDS, or UNTIL_READ for a rule without a fixed end.
+  private static final int FIFTEEN_SECONDS = 1;
   public static final int UNTIL_READ = 4;
   private static final int[] SECONDS = {5, 15, 30, 60};
 
@@ -40,7 +41,7 @@ public final class Rule {
   /** The chosen lights, one bit each: bit 0 is red, bit 4 is blue, in the order they sit on the phone. */
   public int lamps;
   public int mode = STEADY;
-  public int time = 1;
+  public int time = FIFTEEN_SECONDS;
   public int speed = NORMAL;
   public int level = MEDIUM;
   /** Off keeps the settings but plays nothing. */
@@ -59,11 +60,11 @@ public final class Rule {
   /** The rule something has until the user changes it. Without one of its own it has no lights. */
   static Rule defaultFor(String key) {
     switch (key) {
-      case RuleKeys.WHATSAPP: return new Rule(GREEN, BLINK, 1, NORMAL, MEDIUM);
+      case RuleKeys.WHATSAPP: return new Rule(GREEN, BLINK, FIFTEEN_SECONDS, NORMAL, MEDIUM);
       case RuleKeys.CALL: return new Rule(ALL_LAMPS, CHASE, UNTIL_READ, FAST, MEDIUM);
       case RuleKeys.MISSED_CALL: return new Rule(RED, BLINK, UNTIL_READ, SLOW, MEDIUM);
-      case RuleKeys.LOW_BATTERY: return new Rule(ORANGE, BLINK, 1, NORMAL, MEDIUM);
-      case RuleKeys.SMS: return new Rule(BLUE, BLINK, 1, NORMAL, MEDIUM);
+      case RuleKeys.LOW_BATTERY: return new Rule(ORANGE, BLINK, FIFTEEN_SECONDS, NORMAL, MEDIUM);
+      case RuleKeys.SMS: return new Rule(BLUE, BLINK, FIFTEEN_SECONDS, NORMAL, MEDIUM);
       case RuleKeys.CHARGING: return new Rule(RED, FADE, UNTIL_READ, SLOW, LOW);
       case RuleKeys.BATTERY_FULL: return new Rule(GREEN, STEADY, UNTIL_READ, NORMAL, LOW);
       default: return new Rule();

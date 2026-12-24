@@ -160,7 +160,7 @@ public final class Player {
     if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
   }
 
-  /** The key of a notification is "user|package|id|tag|uid", and the tag can hold a phone number: only the package. */
+  /** Only the package of a notification, as the rest of "user|package|id|tag|uid" can hold a phone number. */
   private static String forLog(String key) { return key.contains("|") ? key.split("\\|")[1] : key; }
 
   /** Shows the present moment of the rule, and comes back for the next one. */
