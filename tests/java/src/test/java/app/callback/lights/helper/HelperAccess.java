@@ -3,6 +3,7 @@ package app.callback.lights.helper;
 import android.content.Context;
 import android.os.FileObserver;
 import java.io.File;
+import java.util.Map;
 
 /** The inside of what listens to the helper, for tests in other packages. */
 public final class HelperAccess {
@@ -16,4 +17,10 @@ public final class HelperAccess {
   public static FileObserver watcher(Context context) { return HelperEvents.get(context).watcher; }
 
   public static boolean isPluggedIn(Context context) { return HelperEvents.get(context).pluggedIn; }
+
+  /** What the helper counted, by the names it uses. */
+  public static Map<String, Integer> batteryStats(Context context) { return BatteryStats.parse(new BatteryMonitor(new HelperFiles(context)).report()); }
+
+  /** "on", "off", or empty when never touched. */
+  public static String chosenWifi(Context context) { return new Tweaks(new HelperFiles(context)).chosenWifi(); }
 }

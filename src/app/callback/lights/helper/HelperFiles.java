@@ -63,7 +63,7 @@ public final class HelperFiles {
   public File chosenFile(String name) { return new File(chosen, name); }
 
   /** What was chosen last; empty if nothing was. */
-  public String chosen(String name) { return firstLine(chosenFile(name)); }
+  String chosen(String name) { return firstLine(chosenFile(name)); }
 
   /** Says whether that worked. */
   public boolean choose(String name, String text) {
