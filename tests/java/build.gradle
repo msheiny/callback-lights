@@ -1,6 +1,7 @@
 // Unit tests for the app, on the desktop JVM with Robolectric. The APK is built by build.sh, not here.
 //   ANDROID_HOME   the SDK, with build-tools 36.0.0 and platform android-36
 // Run: gradle -p tests/java test
+import java.time.Duration
 import org.gradle.api.artifacts.transform.*
 
 plugins { id 'java' }
@@ -108,6 +109,7 @@ tasks.named('test') {
   // With -Dgoldens.write=true the screen tests write their golden files instead of comparing: see ScreenGoldens.
   systemProperty 'goldens.write', providers.systemProperty('goldens.write').getOrElse('false')
   maxHeapSize = '2g'
+  timeout = Duration.ofMinutes(10) // a test that hangs fails
   testLogging {
     events 'failed', 'skipped'
     exceptionFormat = 'full'
