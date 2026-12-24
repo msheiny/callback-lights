@@ -1,4 +1,6 @@
 out/
+tests/java/build/
+.gradle/
 *.keystore
 *.env
 .DS_Store
