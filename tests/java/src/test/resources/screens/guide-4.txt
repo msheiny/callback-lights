@@ -1,0 +1,33 @@
+scale 1.5 1.5
+fill #ff101315
+rect 15.33,47.33,102,155.33 #ff343a3d
+rect 16,48,101.33,154.67 #ff000000
+bitmap 128x160/a6b0a958 from=all to=16,48,101.33,154.67 #ff000000 sharp
+text "Music" 118 68 size=18 left #ffffffff
+text "Volume up: next song." 118 92 size=16 left #ffbababa
+text "Volume down: song before." 118 113 size=16 left #ffbababa
+text "Held a moment: other pages." 118 134 size=16 left #ffbababa
+rect 15.33,159.33,102,267.33 #ff343a3d
+rect 16,160,101.33,266.67 #ff000000
+bitmap 128x160/8a83e09b from=all to=16,160,101.33,266.67 #ff000000 sharp
+bitmap 270x8/8470b529 from=150,0,155,8 to=38.67,242.67,45.33,253.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+bitmap 270x8/8470b529 from=0,0,5,8 to=46.67,242.67,53.33,253.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+bitmap 270x8/8470b529 from=36,0,41,8 to=53.33,242.67,60,253.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+bitmap 270x8/8470b529 from=102,0,107,8 to=60,242.67,66.67,253.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+bitmap 270x8/8470b529 from=24,0,29,8 to=66.67,242.67,73.33,253.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+bitmap 270x8/8470b529 from=6,0,11,8 to=73.33,242.67,80,253.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+text "Weather" 118 180 size=18 left #ffffffff
+text "Your cities, after the clock" 118 204 size=16 left #ffbababa
+text "and the alarm. Pick them on" 118 225 size=16 left #ffbababa
+text "the Weather row, up to three." 118 246 size=16 left #ffbababa
+rect 15.33,271.33,102,379.33 #ff343a3d
+rect 16,272,101.33,378.67 #ff000000
+bitmap 128x160/39fb5497 from=all to=16,272,101.33,378.67 #ff000000 sharp
+text "Charging, low battery" 118 292 size=18 left #ffffffff
+text "Comes by itself when you" 118 316 size=16 left #ffbababa
+text "plug in, and when 15 % or" 118 337 size=16 left #ffbababa
+text "less is left." 118 358 size=16 left #ffbababa
+text "▲" 304 410.67 size=15 right #ff8fcdd2
+text "What it shows" 16 30 size=18 left #ff8fcdd2
+text "Back" 16 410.67 size=17 left #ff8fcdd2
+text "" 304 410.67 size=17 right #ff8fcdd2

@@ -1,0 +1,26 @@
+scale 1.5 1.5
+fill #ff101315
+save
+clip 0,46,320,102
+translate 128 74
+scale 198 39.2
+circle 0 0 r=1 #ffffffff shader=RadialGradient
+restore
+text "Updates" 16 81 size=20 left #ffffffff
+line 173 68 167 74 #ffffffff stroke=2
+line 167 74 173 80 #ffffffff stroke=2
+line 295 68 301 74 #ffffffff stroke=2
+line 301 74 295 80 #ffffffff stroke=2
+text "On" 234 81 size=19 center #ffd9eef0
+text "Checking..." 16 136 size=17 left #ffbababa
+text "" 16 136 size=17 left #ffbababa
+text "Off: Lights does not look for them." 16 159 size=17 left #ffbababa
+text "" 16 182 size=17 left #ffbababa
+text "On: once a day, when you open Lights," 16 205 size=17 left #ffbababa
+text "it asks GitHub for the newest version." 16 228 size=17 left #ffbababa
+text "Nothing about you is sent." 16 251 size=17 left #ffbababa
+oval 288,16,304,32 #ff343a3d stroke=2 cap=round
+arc 288,16,304,32 from=* sweep=90 open #ff8fcdd2 stroke=2 cap=round
+text "Updates" 16 30 size=18 left #ff8fcdd2
+text "Back" 16 410.67 size=17 left #ff8fcdd2
+text "Check now" 304 410.67 size=17 right #ff8fcdd2

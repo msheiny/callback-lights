@@ -1,0 +1,6 @@
+scale 1.5 1.5
+fill #ff101315
+text "Could not search. Is there internet?" 16 80 size=17 left #ffbababa
+text "Search: Bo|" 16 30 size=18 left #ff8fcdd2
+text "Delete" 16 410.67 size=17 left #ff8fcdd2
+text "" 304 410.67 size=17 right #ff8fcdd2

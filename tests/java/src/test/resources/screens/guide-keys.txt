@@ -1,0 +1,21 @@
+start: What it shows [Back| ▼] no row, Clock
+up: What it shows [Back|▲] no row, Music
+down: What it shows [Back|▲ ▼] no row, Messages, missed calls
+left: nothing changes
+right: nothing changes
+ok: nothing changes
+enter: nothing changes
+menu: nothing changes
+back: Front screen [Back|Help] no row, Clock, messages, calls, alarm, music
+2: nothing changes; not handled
+0: nothing changes; not handled
+m: nothing changes; not handled
+del: nothing changes; not handled
+volume: nothing changes; not handled
+down down down down: What it shows [Back|▲] no row, Music
+down down down down down: nothing changes
+tap 160,45: nothing changes
+tap 160,47: What it shows [Back|▲ ▼] no row, Messages, missed calls
+tap 160,381: What it shows [Back|▲ ▼] no row, Messages, missed calls
+tap 100,384: Front screen [Back|Help] no row, Clock, messages, calls, alarm, music
+tap 170,384: nothing changes

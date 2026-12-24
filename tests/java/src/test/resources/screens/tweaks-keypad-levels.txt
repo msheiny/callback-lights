@@ -1,0 +1,11 @@
+right: Keypad light, Off, file off <now>
+right: Keypad light, 2 %, file 2 <now>
+right: Keypad light, 5 %, file 5 <now>
+ok: Keypad light, 10 %, file 10 <now>
+right: Keypad light, 25 %, file 25 <now>
+right: Keypad light, 50 %, file 50 <now>
+right: Keypad light, Full, file full <now>
+right: Keypad light, Off, file off <now>
+left: Keypad light, Full, file full <now>
+left: Keypad light, 50 %, file 50 <now>
+left: Keypad light, 25 %, file 25 <now>

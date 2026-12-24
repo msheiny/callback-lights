@@ -1,0 +1,19 @@
+start: Helper [Back|Download] no row, The helper adds calls, SMS and
+up: crashes
+down: crashes
+left: nothing changes
+right: nothing changes
+ok: Helper [Back|Download] no row, The white page stays empty. That is; opens android.intent.action.VIEW https://github.com/hozemigel/callback-lights/releases/latest/download/lights-helper.rpm
+enter: Helper [Back|Download] no row, The white page stays empty. That is; opens android.intent.action.VIEW https://github.com/hozemigel/callback-lights/releases/latest/download/lights-helper.rpm
+menu: Helper [Back|Download] no row, The white page stays empty. That is; opens android.intent.action.VIEW https://github.com/hozemigel/callback-lights/releases/latest/download/lights-helper.rpm
+back: Lights [Exit|] Helper, Calls, SMS, charging. Not installed
+2: nothing changes; not handled
+0: nothing changes; not handled
+m: nothing changes; not handled
+del: nothing changes; not handled
+volume: nothing changes; not handled
+tap 160,45: nothing changes
+tap 160,47: Helper [Back|Download] no row, The white page stays empty. That is; opens android.intent.action.VIEW https://github.com/hozemigel/callback-lights/releases/latest/download/lights-helper.rpm
+tap 160,381: Helper [Back|Download] no row, The white page stays empty. That is; opens android.intent.action.VIEW https://github.com/hozemigel/callback-lights/releases/latest/download/lights-helper.rpm
+tap 100,384: Lights [Exit|] Helper, Calls, SMS, charging. Not installed
+tap 170,384: Helper [Back|Download] no row, The white page stays empty. That is; opens android.intent.action.VIEW https://github.com/hozemigel/callback-lights/releases/latest/download/lights-helper.rpm

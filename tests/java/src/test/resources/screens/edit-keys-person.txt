@@ -1,0 +1,5 @@
+start: Mia [Back|Test] light Red
+up ok: Notifications [Back|Quiet hours] WhatsApp, Blink, 15 s; lights/n:com.whatsapp/Mia removed; lights/r:com.whatsapp/Mia removed
+back: Notifications [Back|Quiet hours] Mia, Steady, 5 s
+down ok: Mia [Back|Test] Lights, Off; lights/r:com.whatsapp/Mia: 1,0,0,0,0,0
+tap 160,345: Notifications [Back|Quiet hours] WhatsApp, Blink, 15 s; lights/n:com.whatsapp/Mia removed; lights/r:com.whatsapp/Mia removed

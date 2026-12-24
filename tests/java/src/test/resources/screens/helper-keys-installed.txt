@@ -1,0 +1,18 @@
+start: Helper [Back|] no row, The helper 2.5.0 is installed.
+up: crashes
+down: crashes
+left: nothing changes
+right: nothing changes
+ok: Notifications [Back|Quiet hours] Calls, Chase, while ringing
+enter: Notifications [Back|Quiet hours] Calls, Chase, while ringing
+menu: nothing changes
+back: Lights [Exit|] Helper, Installed
+2: nothing changes; not handled
+0: nothing changes; not handled
+m: nothing changes; not handled
+del: nothing changes; not handled
+volume: nothing changes; not handled
+tap 160,45: nothing changes
+tap 160,200: Notifications [Back|Quiet hours] Calls, Chase, while ringing
+tap 100,420: Lights [Exit|] Helper, Installed
+tap 170,420: nothing changes

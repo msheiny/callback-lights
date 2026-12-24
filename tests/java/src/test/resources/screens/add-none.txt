@@ -1,0 +1,6 @@
+scale 1.5 1.5
+fill #ff101315
+text "Everything is already in the list." 16 80 size=17 left #ffbababa
+text "Add to list" 16 30 size=18 left #ff8fcdd2
+text "Back" 16 410.67 size=17 left #ff8fcdd2
+text "" 304 410.67 size=17 right #ff8fcdd2

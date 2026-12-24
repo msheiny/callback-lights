@@ -1,0 +1,15 @@
+scale 1.5 1.5
+fill #ff101315
+text "Clock, messages, calls, alarm, music" 16 76 size=17 left #ffbababa
+text "and weather in retro dots, on the" 16 99 size=17 left #ffbababa
+text "outer screen of the closed phone." 16 122 size=17 left #ffbababa
+text "" 16 145 size=17 left #ffbababa
+text "It needs the helper, because that" 16 168 size=17 left #ffbababa
+text "screen is on the Sailfish side." 16 191 size=17 left #ffbababa
+text "Press OK to install it." 16 214 size=17 left #ffbababa
+rect 15.33,251.33,102,359.33 #ff343a3d
+rect 16,252,101.33,358.67 #ff000000
+bitmap 128x160/11bda55b from=all to=16,252,101.33,358.67 #ff000000 sharp
+text "Front screen" 16 30 size=18 left #ff8fcdd2
+text "Back" 16 410.67 size=17 left #ff8fcdd2
+text "Help" 304 410.67 size=17 right #ff8fcdd2

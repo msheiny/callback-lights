@@ -1,0 +1,22 @@
+start: Add to list [Back|] Camera, System app
+up: Add to list [Back|] Torch, No notifications
+down: Add to list [Back|] Torch, No notifications
+left: nothing changes
+right: nothing changes
+ok: Notifications [Back|Quiet hours] Camera, No lights; lights/l:com.android.camera: true
+enter: Notifications [Back|Quiet hours] Camera, No lights; lights/l:com.android.camera: true
+menu: nothing changes
+back: Notifications [Back|Quiet hours] Add to list, 2 not in the list
+2: nothing changes; not handled
+0: nothing changes; not handled
+m: nothing changes; not handled
+del: nothing changes; not handled
+volume: nothing changes; not handled
+down ok: Notifications [Back|Quiet hours] Torch, No lights; lights/l:org.torch: true
+tap 160,45: nothing changes
+tap 160,47: Notifications [Back|Quiet hours] Camera, No lights; lights/l:com.android.camera: true
+tap 160,103: Notifications [Back|Quiet hours] Torch, No lights; lights/l:org.torch: true
+tap 160,157: Notifications [Back|Quiet hours] Torch, No lights; lights/l:org.torch: true
+tap 160,159: nothing changes
+tap 100,384: Notifications [Back|Quiet hours] Add to list, 2 not in the list
+tap 170,384: nothing changes

@@ -1,0 +1,30 @@
+start: Type a name to search [Back|] 123 Taxi, Contact
+up: Type a name to search [Back|] Mia, Contact
+down: Type a name to search [Back|] Ana Mikić, Contact
+left: Type a name to search [Back|] mama, Contact
+right: Type a name to search [Back|] Ana Mikić, Contact
+ok: 123 Taxi [Back|Test] light Green; lights/n:com.whatsapp/123 Taxi: 123 Taxi; lights/r:com.whatsapp/123 Taxi: 8,1,1,1,1,1
+enter: 123 Taxi [Back|Test] light Green; lights/n:com.whatsapp/123 Taxi: 123 Taxi; lights/r:com.whatsapp/123 Taxi: 8,1,1,1,1,1
+menu: nothing changes
+back: WhatsApp [Back|Test] Add a person
+2: Search: A [Delete|] Ana Mikić, Contact
+0: Search:   [Delete|] 123 Taxi, Contact
+5: Search: J [Delete|] no row, Nobody found.
+m: Search: M| [Delete|] Ana Mikić, Contact
+del: nothing changes
+volume: nothing changes; not handled
+m back: nothing changes
+m back back: WhatsApp [Back|Test] Add a person
+m del: nothing changes
+m ok: Ana Mikić [Back|Test] light Green; lights/n:com.whatsapp/Ana Mikić: Ana Mikić; lights/r:com.whatsapp/Ana Mikić: 8,1,1,1,1,1
+q ok: Search: Q| [Delete|] no row, Nobody found.
+q down: Search: Q| [Delete|] no row, Nobody found.
+q left: Search: Q| [Delete|] no row, Nobody found.
+back back: Notifications [Back|Quiet hours] WhatsApp, Blink, 15 s
+tap 160,45: nothing changes
+tap 5,47: 123 Taxi [Back|Test] light Green; lights/n:com.whatsapp/123 Taxi: 123 Taxi; lights/r:com.whatsapp/123 Taxi: 8,1,1,1,1,1
+tap 315,101: 123 Taxi [Back|Test] light Green; lights/n:com.whatsapp/123 Taxi: 123 Taxi; lights/r:com.whatsapp/123 Taxi: 8,1,1,1,1,1
+tap 160,103: Ana Mikić [Back|Test] light Green; lights/n:com.whatsapp/Ana Mikić: Ana Mikić; lights/r:com.whatsapp/Ana Mikić: 8,1,1,1,1,1
+tap 160,381: mama [Back|Test] light Green; lights/n:com.whatsapp/mama: mama; lights/r:com.whatsapp/mama: 8,1,1,1,1,1
+tap 100,384: WhatsApp [Back|Test] Add a person
+tap 170,384: nothing changes

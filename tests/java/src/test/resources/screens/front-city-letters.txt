@@ -1,0 +1,98 @@
+Šibenik
+  from=168,0,173,8 to=36,356.67,42.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=48,0,53,8 to=42.67,356.67,49.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=6,0,11,8 to=48,356.67,54.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=24,0,29,8 to=54.67,356.67,61.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=78,0,83,8 to=61.33,356.67,68,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=48,0,53,8 to=69.33,356.67,76,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=60,0,65,8 to=74.67,356.67,81.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+Łódź
+  from=66,0,71,8 to=45.33,356.67,52,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=84,0,89,8 to=52,356.67,58.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=18,0,23,8 to=58.67,356.67,65.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=150,0,155,8 to=65.33,356.67,72,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+Ærøskøbing
+  from=0,0,5,8 to=22.67,356.67,29.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=24,0,29,8 to=29.33,356.67,36,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=102,0,107,8 to=36,356.67,42.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=84,0,89,8 to=42.67,356.67,49.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=108,0,113,8 to=49.33,356.67,56,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=60,0,65,8 to=56,356.67,62.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=84,0,89,8 to=62.67,356.67,69.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=6,0,11,8 to=69.33,356.67,76,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=48,0,53,8 to=76,356.67,82.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=78,0,83,8 to=81.33,356.67,88,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=36,0,41,8 to=89.33,356.67,96,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+Œuilly
+  from=84,0,89,8 to=36,356.67,42.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=24,0,29,8 to=42.67,356.67,49.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=120,0,125,8 to=49.33,356.67,56,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=48,0,53,8 to=56,356.67,62.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=66,0,71,8 to=61.33,356.67,68,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=66,0,71,8 to=68,356.67,74.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=144,0,149,8 to=74.67,356.67,81.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+São Paulo
+  from=108,0,113,8 to=30.67,356.67,37.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=0,0,5,8 to=37.33,356.67,44,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=84,0,89,8 to=44,356.67,50.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=264,0,269,8 to=50.67,356.67,57.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=90,0,95,8 to=54.67,356.67,61.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=0,0,5,8 to=61.33,356.67,68,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=120,0,125,8 to=68,356.67,74.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=66,0,71,8 to=74.67,356.67,81.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=84,0,89,8 to=81.33,356.67,88,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+Aix-en-Provence
+  from=0,0,5,8 to=18.67,356.67,25.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=48,0,53,8 to=25.33,356.67,32,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=138,0,143,8 to=30.67,356.67,37.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=246,0,251,8 to=38.67,356.67,45.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=24,0,29,8 to=44,356.67,50.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=78,0,83,8 to=50.67,356.67,57.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=246,0,251,8 to=58.67,356.67,65.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=90,0,95,8 to=64,356.67,70.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=102,0,107,8 to=70.67,356.67,77.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=84,0,89,8 to=77.33,356.67,84,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=126,0,131,8 to=84,356.67,90.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=24,0,29,8 to=92,356.67,98.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+San Francisco
+  from=108,0,113,8 to=16,356.67,22.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=0,0,5,8 to=22.67,356.67,29.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=78,0,83,8 to=29.33,356.67,36,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=264,0,269,8 to=37.33,356.67,44,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=30,0,35,8 to=41.33,356.67,48,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=102,0,107,8 to=48,356.67,54.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=0,0,5,8 to=54.67,356.67,61.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=78,0,83,8 to=61.33,356.67,68,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=12,0,17,8 to=69.33,356.67,76,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=48,0,53,8 to=76,356.67,82.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=108,0,113,8 to=81.33,356.67,88,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=12,0,17,8 to=88,356.67,94.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=84,0,89,8 to=94.67,356.67,101.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+Llanfairpwllgwyngyll
+  from=66,0,71,8 to=18.67,356.67,25.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=66,0,71,8 to=25.33,356.67,32,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=0,0,5,8 to=32,356.67,38.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=78,0,83,8 to=38.67,356.67,45.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=30,0,35,8 to=46.67,356.67,53.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=0,0,5,8 to=53.33,356.67,60,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=48,0,53,8 to=60,356.67,66.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=102,0,107,8 to=65.33,356.67,72,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=90,0,95,8 to=72,356.67,78.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=132,0,137,8 to=78.67,356.67,85.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=66,0,71,8 to=86.67,356.67,93.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=66,0,71,8 to=93.33,356.67,100,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+St. John's 24
+  from=108,0,113,8 to=21.33,356.67,28,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=114,0,119,8 to=28,356.67,34.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=252,0,257,8 to=36,356.67,42.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=264,0,269,8 to=38.67,356.67,45.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=54,0,59,8 to=42.67,356.67,49.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=84,0,89,8 to=49.33,356.67,56,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=42,0,47,8 to=56,356.67,62.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=78,0,83,8 to=62.67,356.67,69.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=258,0,263,8 to=70.67,356.67,77.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=108,0,113,8 to=73.33,356.67,80,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=264,0,269,8 to=80,356.67,86.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=198,0,203,8 to=84,356.67,90.67,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+  from=210,0,215,8 to=90.67,356.67,97.33,367.33 #ff000000 filter=SRC_IN#ff5ab9ff sharp
+東京

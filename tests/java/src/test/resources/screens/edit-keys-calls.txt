@@ -1,0 +1,7 @@
+start: Calls [Back|Test] light Red
+tap 160,292: Calls [Back|Test] Brightness, Low; lights/r:@call: 31,3,4,2,0,1
+tap 160,295: Type a name to search [Back|] no row, To choose from your contacts,; opens android.content.pm.action.REQUEST_PERMISSIONS; asks for android.permission.READ_CONTACTS 1
+tap 160,326: Notifications [Back|Quiet hours] Missed call, Blink, until read; lights/l:@call: false
+tap 160,330: Notifications [Back|Quiet hours] Missed call, Blink, until read; lights/l:@call: false
+tap 160,357: Notifications [Back|Quiet hours] Missed call, Blink, until read; lights/l:@call: false
+tap 160,360: nothing changes

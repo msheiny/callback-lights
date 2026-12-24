@@ -1,0 +1,17 @@
+scale 1.5 1.5
+fill #ff101315
+text "The white page stays empty. That is" 16 70 size=17 left #ffbababa
+text "normal: close it, the file is on the" 16 93 size=17 left #ffbababa
+text "phone in a moment." 16 116 size=17 left #ffbababa
+text "" 16 139 size=17 left #ffbababa
+text "1. Open Files, then Downloads." 16 162 size=17 left #ffbababa
+text "2. Tap lights-helper.rpm and install" 16 185 size=17 left #ffbababa
+text "    it. If there are more, any will do." 16 208 size=17 left #ffbababa
+text "3. Come back here." 16 231 size=17 left #ffbababa
+text "" 16 254 size=17 left #ffbababa
+text "If the phone refuses, allow" 16 277 size=17 left #ffbababa
+text "Untrusted software in Settings." 16 300 size=17 left #ffbababa
+text "Download gets the file once more." 16 323 size=17 left #ffbababa
+text "Helper" 16 30 size=18 left #ff8fcdd2
+text "Back" 16 410.67 size=17 left #ff8fcdd2
+text "Download" 304 410.67 size=17 right #ff8fcdd2

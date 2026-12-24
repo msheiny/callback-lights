@@ -1,0 +1,62 @@
+start: Front screen [Back|Help] Front screen, On
+up: Front screen [Back|Help] Weather, Zagreb; show: <now>\n
+down: Front screen [Back|Help] Signal, Wi-Fi, Shown
+left: Front screen [Back|Help] Front screen, Off; front: id=<now>\nview=off\n
+right: Front screen [Back|Help] Front screen, Off; front: id=<now>\nview=off\n
+ok: Front screen [Back|Help] Front screen, Off; front: id=<now>\nview=off\n
+enter: Front screen [Back|Help] Front screen, Off; front: id=<now>\nview=off\n
+menu: What it shows [Back| ▼] no row, Clock
+back: Lights [Exit|] Front screen, On
+2: nothing changes; not handled
+0: nothing changes; not handled
+m: nothing changes; not handled
+del: nothing changes; not handled
+volume: nothing changes; not handled
+down left: Front screen [Back|Help] Signal, Wi-Fi, Hidden; front: id=<now>\nsignal=hidden\n
+down right: Front screen [Back|Help] Signal, Wi-Fi, Hidden; front: id=<now>\nsignal=hidden\n
+down ok: Front screen [Back|Help] Signal, Wi-Fi, Hidden; front: id=<now>\nsignal=hidden\n
+down back: Lights [Exit|] Front screen, On
+down down left: Front screen [Back|Help] Apps, My apps; front: id=<now>\napps=@missed @sms com.whatsapp\n
+down down right: Front screen [Back|Help] Apps, My apps; front: id=<now>\napps=@missed @sms com.whatsapp\n
+down down ok: Front screen [Back|Help] Apps, My apps; front: id=<now>\napps=@missed @sms com.whatsapp\n
+down down back: Lights [Exit|] Front screen, On
+down down down left: Front screen [Back|Help] Names, Hidden; front: id=<now>\nnames=hidden\n
+down down down right: Front screen [Back|Help] Names, Hidden; front: id=<now>\nnames=hidden\n
+down down down ok: Front screen [Back|Help] Names, Hidden; front: id=<now>\nnames=hidden\n
+down down down back: Lights [Exit|] Front screen, On
+up up left: Front screen [Back|Help] New message, Stays dark; front: id=<now>\nmessage=dark\n
+up up right: Front screen [Back|Help] New message, Stays dark; front: id=<now>\nmessage=dark\n
+up up ok: Front screen [Back|Help] New message, Stays dark; front: id=<now>\nmessage=dark\n
+up up back: Lights [Exit|] Front screen, On
+up left: Front screen [Back|Help] Weather, Off; front: id=<now>\nplace=\n
+up right: Front screen [Back|Help] Weather, Oslo; front: id=<now>\nplace=Oslo|59.91|10.75\ncity=Oslo|59.91|10.75\n; show: <now>\n
+up ok: Weather [Back|Remove] Zagreb, Shows first, Croatia; show: <now>\n
+up back: Lights [Exit|] Front screen, On
+up right right right: Front screen [Back|Help] Weather, Off; front: id=<now>\nplace=\ncity=Boston|42.36|-71.06|F\n
+up right right right right: Front screen [Back|Help] Weather, Zagreb; front: id=<now>\n; show: <now>\n
+up left: Front screen [Back|Help] Weather, Off; front: id=<now>\nplace=\n
+up left left: Front screen [Back|Help] Weather, Boston; front: id=<now>\nplace=Boston|42.36|-71.06|F\ncity=Boston|42.36|-71.06|F\n; show: <now>\n
+down menu: What it shows [Back| ▼] no row, Clock
+menu back: nothing changes
+tap 150,43: Front screen [Back|Help] Front screen, Off; front: id=<now>\nview=off\n
+tap 250,78: Front screen [Back|Help] Front screen, Off; front: id=<now>\nview=off\n
+tap 100,60: nothing changes
+tap 150,80: Front screen [Back|Help] Signal, Wi-Fi, Hidden; front: id=<now>\nsignal=hidden\n
+tap 250,115: Front screen [Back|Help] Signal, Wi-Fi, Hidden; front: id=<now>\nsignal=hidden\n
+tap 100,97: nothing changes
+tap 150,117: Front screen [Back|Help] Apps, My apps; front: id=<now>\napps=@missed @sms com.whatsapp\n
+tap 250,152: Front screen [Back|Help] Apps, My apps; front: id=<now>\napps=@missed @sms com.whatsapp\n
+tap 100,134: nothing changes
+tap 150,154: Front screen [Back|Help] Names, Hidden; front: id=<now>\nnames=hidden\n
+tap 250,189: Front screen [Back|Help] Names, Hidden; front: id=<now>\nnames=hidden\n
+tap 100,171: nothing changes
+tap 150,191: Front screen [Back|Help] New message, Stays dark; front: id=<now>\nmessage=dark\n
+tap 250,226: Front screen [Back|Help] New message, Stays dark; front: id=<now>\nmessage=dark\n
+tap 100,208: nothing changes
+tap 150,228: Front screen [Back|Help] Weather, Off; front: id=<now>\nplace=\n
+tap 250,263: Front screen [Back|Help] Weather, Oslo; front: id=<now>\nplace=Oslo|59.91|10.75\ncity=Oslo|59.91|10.75\n; show: <now>\n
+tap 100,245: nothing changes
+tap 250,265: nothing changes
+tap 160,300: nothing changes
+tap 100,384: Lights [Exit|] Front screen, On
+tap 170,384: What it shows [Back| ▼] no row, Clock

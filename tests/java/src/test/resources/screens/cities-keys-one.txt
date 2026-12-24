@@ -1,0 +1,10 @@
+start: Weather [Back|Remove] Oslo, Shows first, Norway
+down: Weather [Back|] Add a city, Up to three
+down down: nothing changes
+down ok: Type your city [Back|] no row, Type its first letters, as in an old
+down menu: Weather [Back|] Add a city, Up to three
+menu: Front screen [Back|Help] Weather, Off; front: id=<now>\nplace=\ncity=\nplaces=\nwhere=\n; show: 
+down ok back: Weather [Back|] Add a city, Up to three
+tap 160,103: Type your city [Back|] no row, Type its first letters, as in an old
+tap 160,157: Type your city [Back|] no row, Type its first letters, as in an old
+tap 160,159: nothing changes

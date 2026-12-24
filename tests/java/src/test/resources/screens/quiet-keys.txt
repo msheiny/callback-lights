@@ -1,0 +1,32 @@
+start: Quiet hours [Back|] Quiet hours, On
+up: Quiet hours [Back|] To, 07:00
+down: Quiet hours [Back|] From, 23:00
+left: Quiet hours [Back|] Quiet hours, Off; lights/quiet: false
+right: Quiet hours [Back|] Quiet hours, Off; lights/quiet: false
+ok: Quiet hours [Back|] Quiet hours, Off; lights/quiet: false
+enter: Quiet hours [Back|] Quiet hours, Off; lights/quiet: false
+menu: nothing changes
+back: Notifications [Back|Quiet hours] Calls, Chase, while ringing
+2: nothing changes; not handled
+0: nothing changes; not handled
+m: nothing changes; not handled
+del: nothing changes; not handled
+volume: nothing changes; not handled
+down left: Quiet hours [Back|] From, 22:00; lights/from: 22
+down right: Quiet hours [Back|] From, 00:00; lights/from: 0
+down ok: Quiet hours [Back|] From, 00:00; lights/from: 0
+down back: Notifications [Back|Quiet hours] Calls, Chase, while ringing
+up left: Quiet hours [Back|] To, 06:00; lights/to: 6
+up right: Quiet hours [Back|] To, 08:00; lights/to: 8
+up ok: Quiet hours [Back|] To, 08:00; lights/to: 8
+up back: Notifications [Back|Quiet hours] Calls, Chase, while ringing
+tap 100,60: nothing changes
+tap 150,47: Quiet hours [Back|] Quiet hours, Off; lights/quiet: false
+tap 250,101: Quiet hours [Back|] Quiet hours, Off; lights/quiet: false
+tap 150,103: Quiet hours [Back|] From, 22:00; lights/from: 22
+tap 250,157: Quiet hours [Back|] From, 00:00; lights/from: 0
+tap 150,159: Quiet hours [Back|] To, 06:00; lights/to: 6
+tap 250,213: Quiet hours [Back|] To, 08:00; lights/to: 8
+tap 250,215: nothing changes
+tap 100,384: Notifications [Back|Quiet hours] Calls, Chase, while ringing
+tap 170,384: nothing changes

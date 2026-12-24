@@ -1,0 +1,21 @@
+start: Type your city [Back|] no row, Type its first letters, as in an old
+up: nothing changes
+down: nothing changes
+left: nothing changes
+right: nothing changes
+ok: nothing changes
+enter: nothing changes
+menu: nothing changes
+back: Front screen [Back|Help] Weather, Off
+2: Search: A [Delete|] no row, Type its first letters, as in an old
+0: Search:   [Delete|] no row, Type its first letters, as in an old
+m: Search: M| [Delete|] no row, Type its first letters, as in an old
+del: nothing changes
+volume: nothing changes; not handled
+m back: nothing changes
+m back back: Front screen [Back|Help] Weather, Off
+m del: nothing changes
+m menu: Search: M| [Delete|] no row, Type its first letters, as in an old
+tap 160,100: nothing changes
+tap 100,384: Front screen [Back|Help] Weather, Off
+tap 170,384: nothing changes

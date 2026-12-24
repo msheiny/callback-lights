@@ -1,0 +1,19 @@
+scale 1.5 1.5
+fill #ff101315
+text "The helper adds calls, SMS and" 16 70 size=17 left #ffbababa
+text "charging, runs as root, and turns off" 16 93 size=17 left #ffbababa
+text "the blue light (back on in Tweaks)." 16 116 size=17 left #ffbababa
+text "" 16 139 size=17 left #ffbababa
+text "1. Press Download. A white browser" 16 162 size=17 left #ffbababa
+text "    page opens and stays empty: that is" 16 185 size=17 left #ffbababa
+text "    normal, the file is downloading." 16 208 size=17 left #ffbababa
+text "2. Open Files, then Downloads, and" 16 231 size=17 left #ffbababa
+text "    tap lights-helper.rpm." 16 254 size=17 left #ffbababa
+text "3. Install it and come back here." 16 277 size=17 left #ffbababa
+text "" 16 300 size=17 left #ffbababa
+text "Needs internet and Untrusted" 16 323 size=17 left #ffbababa
+text "software allowed in Settings. Front" 16 346 size=17 left #ffbababa
+text "screen, Battery, Tweaks need it too." 16 369 size=17 left #ffbababa
+text "Helper" 16 30 size=18 left #ff8fcdd2
+text "Back" 16 410.67 size=17 left #ff8fcdd2
+text "Download" 304 410.67 size=17 right #ff8fcdd2

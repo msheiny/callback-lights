@@ -1,0 +1,21 @@
+Calls, Chase, while ringing
+Mia, No lights
+Missed call, Blink, until read
+SMS, Blink, 15 s
+Charging, Fade, all the time
+Battery full, Steady, all the time
+WhatsApp, Blink, 15 s
+Zoo, Steady, 5 s
+anna, No lights
+Zed, No lights
+Camera, No lights
+Mail, No lights
+Older, No lights
+Said, No lights
+Add to list, 5 not in the list
+--
+art, Removed
+Battery low, Removed
+Dialer, No notifications
+System mail, System app
+Torch, No notifications

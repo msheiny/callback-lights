@@ -1,0 +1,7 @@
+start: Front screen [Back|Help] Weather, Off
+left: Type your city [Back|] no row, Type its first letters, as in an old
+right: Type your city [Back|] no row, Type its first letters, as in an old
+ok: Type your city [Back|] no row, Type its first letters, as in an old
+ok back: nothing changes
+tap 150,230: Type your city [Back|] no row, Type its first letters, as in an old
+tap 250,230: Type your city [Back|] no row, Type its first letters, as in an old

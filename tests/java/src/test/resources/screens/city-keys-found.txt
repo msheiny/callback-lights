@@ -1,0 +1,21 @@
+start: Search: Bo| [Delete|] Boston, Massachusetts, United States
+up: Search: Bo| [Delete|] Bolzano, Italy
+down: Search: Bo| [Delete|] Boston, England, United Kingdom
+left: nothing changes
+right: nothing changes
+ok: Front screen [Back|Help] Weather, Boston; front: id=<now>\nplace=Boston|42.36|-71.06|F\ncity=Boston|42.36|-71.06|F\nplaces=Boston|42.36|-71.06|F\n; show: <now>\n
+menu: nothing changes
+back: Search: B| [Delete|] no row, Type its first letters, as in an old
+2: Search: Boa [Delete|] no row, Searching...
+0: Search: Bo  [Delete|] no row, Searching...
+del: Search: B| [Delete|] no row, Type its first letters, as in an old
+volume: nothing changes; not handled
+down ok: Front screen [Back|Help] Weather, Boston; front: id=<now>\nplace=Boston|52.98|-0.03\ncity=Boston|52.98|-0.03\nplaces=Boston|52.98|-0.03\n; show: <now>\n
+down down down: nothing changes
+back back back: Front screen [Back|Help] Weather, Off
+tap 160,47: Front screen [Back|Help] Weather, Boston; front: id=<now>\nplace=Boston|42.36|-71.06|F\ncity=Boston|42.36|-71.06|F\nplaces=Boston|42.36|-71.06|F\n; show: <now>\n
+tap 160,103: Front screen [Back|Help] Weather, Boston; front: id=<now>\nplace=Boston|52.98|-0.03\ncity=Boston|52.98|-0.03\nplaces=Boston|52.98|-0.03\n; show: <now>\n
+tap 160,213: Front screen [Back|Help] Weather, Bolzano; front: id=<now>\nplace=Bolzano|46.49|11.34\ncity=Bolzano|46.49|11.34\nplaces=Bolzano|46.49|11.34\n; show: <now>\n
+tap 160,215: nothing changes
+tap 100,384: Search: B| [Delete|] no row, Type its first letters, as in an old
+tap 170,384: nothing changes

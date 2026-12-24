@@ -1,0 +1,13 @@
+scale 1.5 1.5
+fill #ff101315
+text "To choose from your contacts," 16 80 size=17 left #ffbababa
+text "Lights has to see them." 16 103 size=17 left #ffbababa
+text "" 16 126 size=17 left #ffbababa
+text "Go back, choose Add a person" 16 149 size=17 left #ffbababa
+text "again and allow contacts." 16 172 size=17 left #ffbababa
+text "" 16 195 size=17 left #ffbababa
+text "If it no longer asks, allow them" 16 218 size=17 left #ffbababa
+text "for Lights in Android settings." 16 241 size=17 left #ffbababa
+text "Type a name to search" 16 30 size=18 left #ff8fcdd2
+text "Back" 16 410.67 size=17 left #ff8fcdd2
+text "" 304 410.67 size=17 right #ff8fcdd2

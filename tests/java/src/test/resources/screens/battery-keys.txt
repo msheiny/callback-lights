@@ -1,0 +1,17 @@
+start: Battery [Back|] no row, 71 %
+up: nothing changes
+down: nothing changes
+left: nothing changes
+right: nothing changes
+ok: nothing changes
+enter: nothing changes
+menu: nothing changes
+back: Lights [Exit|] Battery, 71 %, using 123 mA
+2: nothing changes; not handled
+0: nothing changes; not handled
+m: nothing changes; not handled
+del: nothing changes; not handled
+volume: nothing changes; not handled
+tap 160,200: nothing changes
+tap 100,420: Lights [Exit|] Battery, 71 %, using 123 mA
+tap 170,420: nothing changes

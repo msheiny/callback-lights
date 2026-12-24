@@ -1,0 +1,25 @@
+scale 1.5 1.5
+fill #ff101315
+save
+clip 0,46,320,102
+translate 128 74
+scale 198 39.2
+circle 0 0 r=1 #ffffffff shader=RadialGradient
+restore
+circle 21 74 r=5 #ffffffff
+text "Front screen" 36 71 size=22 left #ffffffff
+text "Clock, music, messages. Needs the helper" 36 90 size=15 left #ffd9eef0
+text "Notifications" 36 127 size=22 left #ffffffff
+text "Needs notification access" 36 146 size=15 left #ffbababa
+text "Tweaks" 36 183 size=22 left #ffffffff
+text "Keypad backlight. Needs the helper" 36 202 size=15 left #ffbababa
+text "Battery" 36 239 size=22 left #ffffffff
+text "71 %, using 123 mA" 36 258 size=15 left #ffbababa
+text "Helper" 36 295 size=22 left #ffffffff
+text "Calls, SMS, charging. Not installed" 36 314 size=15 left #ffbababa
+text "Updates" 36 351 size=22 left #ffffffff
+text "Off. GitHub is not asked" 36 370 size=15 left #ffbababa
+text "Version 2.5.0" 304 370 size=15 right #ffbababa
+text "Lights" 16 30 size=18 left #ff8fcdd2
+text "Exit" 16 410.67 size=17 left #ff8fcdd2
+text "" 304 410.67 size=17 right #ff8fcdd2

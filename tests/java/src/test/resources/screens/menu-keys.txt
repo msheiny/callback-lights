@@ -1,0 +1,37 @@
+start: Lights [Exit|] Front screen, Off
+up: Lights [Exit|] Updates, Off. GitHub is not asked, Version 2.5.0
+down: Lights [Exit|] Notifications, Colours for each app
+left: nothing changes
+right: nothing changes
+ok: Front screen [Back|Help] Front screen, Off
+enter: Front screen [Back|Help] Front screen, Off
+menu: nothing changes
+back: nothing changes; closes
+2: nothing changes; not handled
+0: nothing changes; not handled
+m: nothing changes; not handled
+del: nothing changes; not handled
+volume: nothing changes; not handled
+down ok: Notifications [Back|Quiet hours] Calls, Chase, while ringing
+down down ok: Tweaks [Back|] Keypad light, –
+down down down ok: Battery [Back|] no row, 71 %
+up up ok: Helper [Back|] no row, The helper 2.5.0 is installed.
+up ok: Updates [Back|] Updates, Off
+ok back: nothing changes
+down ok back: Lights [Exit|] Notifications, Colours for each app
+down down ok back: Lights [Exit|] Tweaks, Keypad backlight and more
+down down down ok back: Lights [Exit|] Battery, 71 %, using 123 mA
+up up ok back: Lights [Exit|] Helper, Installed
+up ok back: Lights [Exit|] Updates, Off. GitHub is not asked, Version 2.5.0
+tap 5,45: nothing changes
+tap 5,47: Front screen [Back|Help] Front screen, Off
+tap 315,101: Front screen [Back|Help] Front screen, Off
+tap 5,103: Notifications [Back|Quiet hours] Calls, Chase, while ringing
+tap 160,170: Tweaks [Back|] Keypad light, –
+tap 160,226: Battery [Back|] no row, 71 %
+tap 160,280: Helper [Back|] no row, The helper 2.5.0 is installed.
+tap 160,327: Updates [Back|] Updates, Off
+tap 160,381: Updates [Back|] Updates, Off
+tap 100,390: nothing changes; closes
+tap 159,420: nothing changes; closes
+tap 161,420: nothing changes

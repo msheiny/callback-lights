@@ -1,0 +1,72 @@
+start: WhatsApp [Back|Test] light Green
+up: WhatsApp [Back|Test] Remove from list
+down: WhatsApp [Back|Test] Lights, On
+left: WhatsApp [Back|Test] light Yellow
+right: WhatsApp [Back|Test] light Blue
+ok: WhatsApp [Back|Test] light Green; lights/r:com.whatsapp: 0,1,1,1,1,1
+enter: WhatsApp [Back|Test] light Green; lights/r:com.whatsapp: 0,1,1,1,1,1
+menu: WhatsApp [Back|Stop] light Green
+back: Notifications [Back|Quiet hours] WhatsApp, Blink, 15 s
+2: nothing changes; not handled
+0: nothing changes; not handled
+m: nothing changes; not handled
+del: nothing changes; not handled
+volume: nothing changes; not handled
+left left left left: WhatsApp [Back|Test] light Blue
+down down down down down down down down: nothing changes
+down left: WhatsApp [Back|Test] Lights, Off; lights/r:com.whatsapp: 8,1,1,1,1,0
+down right: WhatsApp [Back|Test] Lights, Off; lights/r:com.whatsapp: 8,1,1,1,1,0
+down ok: WhatsApp [Back|Test] Lights, Off; lights/r:com.whatsapp: 8,1,1,1,1,0
+down menu: WhatsApp [Back|Stop] Lights, On; lights up
+down down left: WhatsApp [Back|Test] Mode, Steady; lights/r:com.whatsapp: 8,0,1,1,1,1
+down down right: WhatsApp [Back|Test] Mode, Fade; lights/r:com.whatsapp: 8,2,1,1,1,1
+down down ok: WhatsApp [Back|Test] Mode, Fade; lights/r:com.whatsapp: 8,2,1,1,1,1
+down down menu: WhatsApp [Back|Stop] Mode, Blink; lights up
+down down down left: WhatsApp [Back|Test] Time, 5 s; lights/r:com.whatsapp: 8,1,0,1,1,1
+down down down right: WhatsApp [Back|Test] Time, 30 s; lights/r:com.whatsapp: 8,1,2,1,1,1
+down down down ok: WhatsApp [Back|Test] Time, 30 s; lights/r:com.whatsapp: 8,1,2,1,1,1
+down down down menu: WhatsApp [Back|Stop] Time, 15 s; lights up
+down down down down left: WhatsApp [Back|Test] Speed, Slow; lights/r:com.whatsapp: 8,1,1,0,1,1
+down down down down right: WhatsApp [Back|Test] Speed, Fast; lights/r:com.whatsapp: 8,1,1,2,1,1
+down down down down ok: WhatsApp [Back|Test] Speed, Fast; lights/r:com.whatsapp: 8,1,1,2,1,1
+down down down down menu: WhatsApp [Back|Stop] Speed, Normal; lights up
+down down down down down left: WhatsApp [Back|Test] Brightness, Low; lights/r:com.whatsapp: 8,1,1,1,0,1
+down down down down down right: WhatsApp [Back|Test] Brightness, High; lights/r:com.whatsapp: 8,1,1,1,2,1
+down down down down down ok: WhatsApp [Back|Test] Brightness, High; lights/r:com.whatsapp: 8,1,1,1,2,1
+down down down down down menu: WhatsApp [Back|Stop] Brightness, Medium; lights up
+up left: WhatsApp [Back|Test] Remove from list
+up right: WhatsApp [Back|Test] Remove from list
+up ok: Notifications [Back|Quiet hours] Mail, No lights; lights/l:com.whatsapp: false
+up up left: WhatsApp [Back|Test] Add a person
+up up right: WhatsApp [Back|Test] Add a person
+up up ok: Type a name to search [Back|] no row, To choose from your contacts,; opens android.content.pm.action.REQUEST_PERMISSIONS; asks for android.permission.READ_CONTACTS 1
+tap 14,60: nothing changes
+tap 16,60: WhatsApp [Back|Test] light Red; lights/r:com.whatsapp: 9,1,1,1,1,1
+tap 72,127: WhatsApp [Back|Test] light Red; lights/r:com.whatsapp: 9,1,1,1,1,1
+tap 74,60: WhatsApp [Back|Test] light Orange; lights/r:com.whatsapp: 10,1,1,1,1,1
+tap 160,47: nothing changes
+tap 160,49: WhatsApp [Back|Test] light Yellow; lights/r:com.whatsapp: 12,1,1,1,1,1
+tap 304,127: WhatsApp [Back|Test] light Blue; lights/r:com.whatsapp: 24,1,1,1,1,1
+tap 306,60: nothing changes
+tap 150,135: WhatsApp [Back|Test] Lights, Off; lights/r:com.whatsapp: 8,1,1,1,1,0
+tap 250,165: WhatsApp [Back|Test] Lights, Off; lights/r:com.whatsapp: 8,1,1,1,1,0
+tap 100,150: nothing changes
+tap 150,167: WhatsApp [Back|Test] Mode, Steady; lights/r:com.whatsapp: 8,0,1,1,1,1
+tap 250,197: WhatsApp [Back|Test] Mode, Fade; lights/r:com.whatsapp: 8,2,1,1,1,1
+tap 100,182: nothing changes
+tap 150,199: WhatsApp [Back|Test] Time, 5 s; lights/r:com.whatsapp: 8,1,0,1,1,1
+tap 250,229: WhatsApp [Back|Test] Time, 30 s; lights/r:com.whatsapp: 8,1,2,1,1,1
+tap 100,214: nothing changes
+tap 150,231: WhatsApp [Back|Test] Speed, Slow; lights/r:com.whatsapp: 8,1,1,0,1,1
+tap 250,261: WhatsApp [Back|Test] Speed, Fast; lights/r:com.whatsapp: 8,1,1,2,1,1
+tap 100,246: nothing changes
+tap 150,263: WhatsApp [Back|Test] Brightness, Low; lights/r:com.whatsapp: 8,1,1,1,0,1
+tap 250,293: WhatsApp [Back|Test] Brightness, High; lights/r:com.whatsapp: 8,1,1,1,2,1
+tap 100,278: nothing changes
+tap 160,295: Type a name to search [Back|] no row, To choose from your contacts,; opens android.content.pm.action.REQUEST_PERMISSIONS; asks for android.permission.READ_CONTACTS 1
+tap 160,325: Type a name to search [Back|] no row, To choose from your contacts,; opens android.content.pm.action.REQUEST_PERMISSIONS; asks for android.permission.READ_CONTACTS 1
+tap 160,327: Notifications [Back|Quiet hours] Mail, No lights; lights/l:com.whatsapp: false
+tap 160,357: Notifications [Back|Quiet hours] Mail, No lights; lights/l:com.whatsapp: false
+tap 160,359: nothing changes
+tap 100,384: Notifications [Back|Quiet hours] WhatsApp, Blink, 15 s
+tap 170,384: WhatsApp [Back|Stop] light Green; lights up

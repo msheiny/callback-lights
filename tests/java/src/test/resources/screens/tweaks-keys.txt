@@ -1,0 +1,46 @@
+start: Tweaks [Back|] Keypad light, Full
+up: Tweaks [Back|] Blue light, Off
+down: Tweaks [Back|] Sound out, Auto
+left: Tweaks [Back|] Keypad light, 50 %; keypad-light: 50 <now>\n
+right: Tweaks [Back|] Keypad light, Off; keypad-light: off <now>\n
+ok: Tweaks [Back|] Keypad light, Off; keypad-light: off <now>\n
+enter: Tweaks [Back|] Keypad light, Off; keypad-light: off <now>\n
+menu: nothing changes
+back: Lights [Exit|] Tweaks, Keypad backlight and more
+2: nothing changes; not handled
+0: nothing changes; not handled
+m: nothing changes; not handled
+del: nothing changes; not handled
+volume: nothing changes; not handled
+down left: Tweaks [Back|] Sound out, Bluetooth; sound: bluetooth\n
+down right: Tweaks [Back|] Sound out, Speaker; sound: speaker\n
+down ok: Tweaks [Back|] Sound out, Speaker; sound: speaker\n
+down ok ok: Tweaks [Back|] Sound out, Bluetooth; sound: bluetooth\n
+down ok ok ok: Tweaks [Back|] Sound out, Auto; sound: auto\n
+down down left: Tweaks [Back|] IPv6 on Wi-Fi, Off; wifi-ipv6: off\n
+down down right: Tweaks [Back|] IPv6 on Wi-Fi, Off; wifi-ipv6: off\n
+down down ok: Tweaks [Back|] IPv6 on Wi-Fi, Off; wifi-ipv6: off\n
+down down ok ok: Tweaks [Back|] IPv6 on Wi-Fi, On; wifi-ipv6: on\n
+up left: Tweaks [Back|] Blue light, On; blue-light: on\n
+up right: Tweaks [Back|] Blue light, On; blue-light: on\n
+up ok: Tweaks [Back|] Blue light, On; blue-light: on\n
+up ok ok: Tweaks [Back|] Blue light, Off; blue-light: off\n
+up up: Tweaks [Back|] IPv6 on Wi-Fi, On
+down down down down: nothing changes
+menu: nothing changes
+down menu: Tweaks [Back|] Sound out, Auto
+tap 150,47: Tweaks [Back|] Keypad light, 50 %; keypad-light: 50 <now>\n
+tap 199,89: Tweaks [Back|] Keypad light, 50 %; keypad-light: 50 <now>\n
+tap 201,47: Tweaks [Back|] Keypad light, Off; keypad-light: off <now>\n
+tap 319,89: Tweaks [Back|] Keypad light, Off; keypad-light: off <now>\n
+tap 100,60: nothing changes
+tap 150,92: Tweaks [Back|] Sound out, Bluetooth; sound: bluetooth\n
+tap 250,92: Tweaks [Back|] Sound out, Speaker; sound: speaker\n
+tap 150,136: Tweaks [Back|] IPv6 on Wi-Fi, Off; wifi-ipv6: off\n
+tap 250,136: Tweaks [Back|] IPv6 on Wi-Fi, Off; wifi-ipv6: off\n
+tap 150,180: Tweaks [Back|] Blue light, On; blue-light: on\n
+tap 250,180: Tweaks [Back|] Blue light, On; blue-light: on\n
+tap 250,221: Tweaks [Back|] Blue light, On; blue-light: on\n
+tap 250,223: nothing changes
+tap 150,420: Lights [Exit|] Tweaks, Keypad backlight and more
+tap 170,420: nothing changes

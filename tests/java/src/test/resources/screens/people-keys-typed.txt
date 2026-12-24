@@ -1,0 +1,3 @@
+start: Search: M| [Delete|] Ana Mikić, Contact
+tap 160,60: Ana Mikić [Back|Test] light Green; lights/n:com.whatsapp/Ana Mikić: Ana Mikić; lights/r:com.whatsapp/Ana Mikić: 8,1,1,1,1,1
+tap 100,384: Type a name to search [Back|] 123 Taxi, Contact
