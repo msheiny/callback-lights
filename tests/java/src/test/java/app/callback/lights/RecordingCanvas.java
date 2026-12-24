@@ -16,10 +16,18 @@ import org.robolectric.util.ReflectionHelpers;
 public class RecordingCanvas extends Canvas {
   private final List<String> lines = new ArrayList<>();
   private final Bitmap bitmap;
+  private String cue;
+  private Runnable onCue;
 
   public RecordingCanvas(int width, int height) { this(Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)); }
 
   private RecordingCanvas(Bitmap b) { super(b); bitmap = b; }
+
+  /** Runs this once, right after the first text with these words in it is drawn. */
+  void onText(String words, Runnable action) {
+    cue = words;
+    onCue = action;
+  }
 
   /** The calls so far. */
   public String text() { return String.join("\n", lines) + "\n"; }
@@ -86,6 +94,10 @@ public class RecordingCanvas extends Canvas {
   @Override public void drawText(String s, float x, float y, Paint p) {
     add("text", "\"" + s + "\"", x, y, "size=" + number(p.getTextSize()), p.getTextAlign().name().toLowerCase(Locale.ROOT), paint(p));
     super.drawText(s, x, y, p);
+    if (onCue == null || !s.contains(cue)) return;
+    Runnable action = onCue;
+    onCue = null;
+    action.run();
   }
 
   @Override public void drawCircle(float x, float y, float radius, Paint p) { add("circle", x, y, "r=" + number(radius), paint(p)); super.drawCircle(x, y, radius, p); }

@@ -267,6 +267,27 @@ public abstract class ScreenCase {
     return -1;
   }
 
+  /**
+   * Something changes while the page is drawn, right after these words. If that frame is not how the page looks
+   * from then on, the page has to be drawn again by itself.
+   */
+  void changesWhileDrawn(String words, Runnable change) {
+    shadowOf(page).clearWasInvalidated();
+    boolean[] changed = {false};
+    drawn = new RecordingCanvas(page.getWidth(), page.getHeight());
+    drawn.onText(words, () -> {
+      change.run();
+      changed[0] = true;
+      assertFalse("the change alone draws the page again", shadowOf(page).wasInvalidated());
+    });
+    page.draw(drawn);
+    assertTrue("\"" + words + "\" was not drawn", changed[0]);
+    String frame = drawn.text();
+    after(1000);
+    boolean asked = redrawn();
+    if (!draw().equals(frame)) assertTrue("the page changed while it was drawn, but is not drawn again", asked);
+  }
+
   // ---- what there is to see ----
 
   /** The page now, one drawing call per line. */
