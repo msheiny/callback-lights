@@ -68,8 +68,9 @@ final class UpdatesPage extends Page {
   // ---- drawing ----
 
   @Override public void draw(Painter painter) {
+    boolean checking = isWorking();
     drawOption(painter, ON_ROW, TOP, Painter.ROW_HEIGHT, "Updates", isOn() ? "On" : "Off");
-    List<Download> downloads = isWorking() ? Collections.emptyList() : session.updates.downloads();
+    List<Download> downloads = checking ? Collections.emptyList() : session.updates.downloads();
     float y = TOP + Painter.ROW_HEIGHT;
     for (int i = 0; i < downloads.size(); i++) {
       int index = i;
@@ -79,18 +80,18 @@ final class UpdatesPage extends Page {
     }
 
     List<String> lines = new ArrayList<>();
-    if (isOn()) lines.addAll(status(downloads));
+    if (isOn()) lines.addAll(status(checking, downloads));
     if (downloads.isEmpty()) lines.addAll(EXPLANATION);
     float noteY = y + NOTE_OFFSET;
-    if (isWorking()) {
+    if (checking) {
       painter.textLeft("Checking...", Painter.LEFT, noteY, Painter.NOTE_SIZE, Palette.GREY, 250);
     }
     painter.note(noteY, lines.toArray(new String[0]));
   }
 
   /** How things stand, with an empty line after it. While checking that line is where "Checking..." is. */
-  private List<String> status(List<Download> downloads) {
-    if (isWorking()) return Collections.singletonList("");
+  private List<String> status(boolean checking, List<Download> downloads) {
+    if (checking) return Collections.singletonList("");
     if (!downloads.isEmpty()) return Arrays.asList("Then tap the file to install it.", "");
     if (session.updates.isLatestKnown()) return Arrays.asList("Up to date.", "");
     if (session.updates.hasFailed()) return Arrays.asList("Could not check. Is there internet?", "");

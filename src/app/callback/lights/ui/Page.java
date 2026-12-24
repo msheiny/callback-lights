@@ -27,7 +27,10 @@ public abstract class Page {
 
   public abstract String title();
 
-  /** Draws everything between the title and the soft keys. */
+  /**
+   * Draws everything between the title and the soft keys. The player, the helper and the check for updates go on
+   * meanwhile: what they change is read once, before the first use, also to decide whether to draw again.
+   */
   public abstract void draw(Painter painter);
 
   /** What the back key does, in a word. */

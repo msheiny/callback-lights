@@ -47,14 +47,17 @@ public final class PageView extends View {
     navigator.updateWeatherRequest();
 
     Page page = navigator.visiblePage();
+    // Both can end while the page is drawn: asked before it, they get what was drawn too early drawn again.
+    boolean waiting = page.isWaitingForHelper();
+    boolean working = page.isWorking();
     page.draw(painter);
-    drawFrame(page);
+    // The helper can also be there only since then, with something to do.
+    boolean helperSlow = isHelperSlow(waiting || page.isWaitingForHelper());
+    drawFrame(page, working || helperSlow);
   }
 
   /** The title and the soft keys. */
-  private void drawFrame(Page page) {
-    boolean helperSlow = isHelperSlow(page.isWaitingForHelper());
-    boolean working = page.isWorking() || helperSlow;
+  private void drawFrame(Page page, boolean working) {
     if (working) {
       painter.spinner(SystemClock.uptimeMillis());
       postInvalidateDelayed(SPINNER_FRAME_MILLIS);

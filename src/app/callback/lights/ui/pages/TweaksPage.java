@@ -77,12 +77,13 @@ public final class TweaksPage extends Page {
       return;
     }
     Tweaks tweaks = session.tweaks;
-    String keypadLight = tweaks.canDimKeypad() ? Tweaks.KEYPAD_NAMES[tweaks.keypadLight()] : "–";
-    drawSetting(painter, KEYPAD_ROW, "Keypad light", keypadLight);
+    boolean canDim = tweaks.canDimKeypad();
+    int keypadLight = tweaks.keypadLight();
+    drawSetting(painter, KEYPAD_ROW, "Keypad light", canDim ? Tweaks.KEYPAD_NAMES[keypadLight] : "–");
     drawSetting(painter, SOUND_ROW, "Sound out", Tweaks.SOUND_NAMES[tweaks.sound()]);
     drawSetting(painter, WIFI_ROW, "IPv6 on Wi-Fi", tweaks.isWifiIpv6On() ? "On" : "Off");
     drawSetting(painter, BLUE_LIGHT_ROW, "Blue light", tweaks.isBlueLightOn() ? "On" : "Off");
-    painter.note(NOTE_TOP, explanation());
+    painter.note(NOTE_TOP, explanation(canDim, keypadLight));
     if (selected == KEYPAD_ROW || selected == SOUND_ROW) navigator.redrawAfter(REFRESH_MILLIS);
   }
 
@@ -90,9 +91,9 @@ public final class TweaksPage extends Page {
     drawOption(painter, row, TOP + row * OPTION_HEIGHT, OPTION_HEIGHT, label, value);
   }
 
-  private String[] explanation() {
+  private String[] explanation(boolean canDim, int keypadLight) {
     switch (selected) {
-      case KEYPAD_ROW: return aboutKeypadLight();
+      case KEYPAD_ROW: return aboutKeypadLight(canDim, keypadLight);
       case SOUND_ROW: return aboutSound();
       case WIFI_ROW: return new String[]{
         "Some home routers wake the phone",
@@ -111,8 +112,8 @@ public final class TweaksPage extends Page {
     }
   }
 
-  private String[] aboutKeypadLight() {
-    if (!session.tweaks.canDimKeypad()) {
+  private String[] aboutKeypadLight(boolean canDim, int keypadLight) {
+    if (!canDim) {
       return new String[]{
         "This needs the newest helper:",
         "choose Helper in the menu and press",
@@ -123,7 +124,7 @@ public final class TweaksPage extends Page {
         "This version of Sailfish OS lets the",
         "keys only be off or full."};
     }
-    if (session.tweaks.keypadLight() == Tweaks.KEYPAD_OFF) {
+    if (keypadLight == Tweaks.KEYPAD_OFF) {
       return new String[]{
         "The keys stay dark.",
         "",

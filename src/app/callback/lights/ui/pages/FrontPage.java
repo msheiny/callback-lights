@@ -119,7 +119,10 @@ final class FrontPage extends Page {
   private void drawSettings(Painter painter) {
     FrontSettings front = session.front;
     String city = FrontSettings.nameOf(front.place);
-    drawSetting(painter, ON_ROW, "Front screen", isOn() ? "On" : "Off");
+    boolean systemTooOld = session.frontStatus.needsNewerSystem(front);
+    boolean givenUp = isGivenUp();
+    boolean on = front.on && !givenUp;
+    drawSetting(painter, ON_ROW, "Front screen", on ? "On" : "Off");
     drawSetting(painter, SIGNAL_ROW, "Signal, Wi-Fi", front.signalHidden ? "Hidden" : "Shown");
     drawSetting(painter, APPS_ROW, "Apps", front.myAppsOnly ? "My apps" : "All");
     drawSetting(painter, NAMES_ROW, "Names", front.namesHidden ? "Hidden" : "Shown");
@@ -127,9 +130,9 @@ final class FrontPage extends Page {
     drawSetting(painter, WEATHER_ROW, "Weather", city.isEmpty() ? "Off" : city);
 
     boolean aboutWeather = selected == WEATHER_ROW;
-    boolean lit = isOn() && (!aboutWeather || !city.isEmpty());
+    boolean lit = on && (!aboutWeather || !city.isEmpty());
     painter.frontPreview(274, picture(), aboutWeather ? city : "", lit);
-    painter.previewNote(289, explanation());
+    painter.previewNote(289, explanation(systemTooOld, givenUp));
   }
 
   private void drawSetting(Painter painter, int row, String label, String value) {
@@ -149,9 +152,9 @@ final class FrontPage extends Page {
     }
   }
 
-  private String[] explanation() {
+  private String[] explanation(boolean systemTooOld, boolean givenUp) {
     switch (selected) {
-      case ON_ROW: return aboutFrontScreen();
+      case ON_ROW: return aboutFrontScreen(systemTooOld, givenUp);
       case SIGNAL_ROW: return aboutSignal();
       case APPS_ROW: return new String[]{
         "All: every app shows.",
@@ -171,12 +174,12 @@ final class FrontPage extends Page {
         "not in quiet hours.",
         "Stays dark: you see it when",
         "you press a volume key."};
-      default: return aboutWeather();
+      default: return aboutWeather(session.front.on && !givenUp);
     }
   }
 
-  private String[] aboutFrontScreen() {
-    if (session.front.on && session.frontStatus.needsNewerSystem(session.front)) {
+  private String[] aboutFrontScreen(boolean systemTooOld, boolean givenUp) {
+    if (session.front.on && systemTooOld) {
       return new String[]{
         "Update Sailfish OS first:",
         "Settings, System, Sailfish",
@@ -184,7 +187,7 @@ final class FrontPage extends Page {
         "to show this. Then turn it",
         "on here again."};
     }
-    if (isGivenUp()) {
+    if (givenUp) {
       return new String[]{
         "It turned itself off: the",
         "phone's home screen had",
@@ -222,7 +225,7 @@ final class FrontPage extends Page {
       "and battery."};
   }
 
-  private String[] aboutWeather() {
+  private String[] aboutWeather(boolean on) {
     if (session.front.places.isEmpty()) {
       return new String[]{
         "Press OK to pick your city.",
@@ -240,8 +243,8 @@ final class FrontPage extends Page {
     return new String[]{
       "Left, right: your cities, or",
       "Off. OK: add or remove one.",
-      isOn() ? "Close the phone now and" : "Turn on the front screen",
-      isOn() ? "this city shows first." : "above to see it there.",
+      on ? "Close the phone now and" : "Turn on the front screen",
+      on ? "this city shows first." : "above to see it there.",
       "From open-meteo.com."};
   }
 }

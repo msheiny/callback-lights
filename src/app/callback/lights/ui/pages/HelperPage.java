@@ -55,10 +55,12 @@ final class HelperPage extends Page {
   // ---- drawing ----
 
   @Override public void draw(Painter painter) {
+    boolean installed = session.helper.isHelperInstalled();
+    boolean outdated = installed && isOutdated();
     // Notices when the helper is installed or updated.
-    if (!isUpToDate()) navigator.redrawAfter(HELPER_CHECK_MILLIS);
-    if (session.helper.isHelperInstalled()) {
-      drawInstalled(painter);
+    if (!installed || outdated) navigator.redrawAfter(HELPER_CHECK_MILLIS);
+    if (installed) {
+      drawInstalled(painter, outdated);
       onTapAnywhere(painter, this::ok);
       return;
     }
@@ -67,10 +69,9 @@ final class HelperPage extends Page {
     onTapAnywhere(painter, this::download);
   }
 
-  private void drawInstalled(Painter painter) {
+  private void drawInstalled(Painter painter, boolean outdated) {
     String version = session.helper.helperVersion();
     boolean blueLight = session.tweaks.isBlueLightOn();
-    boolean outdated = isOutdated();
     painter.note(80,
       "The helper" + (version.contains(".") ? " " + version : "") + " is installed.",
       "",

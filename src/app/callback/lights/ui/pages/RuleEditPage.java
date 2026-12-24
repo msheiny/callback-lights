@@ -157,7 +157,8 @@ public final class RuleEditPage extends Page {
   // ---- drawing ----
 
   @Override public void draw(Painter painter) {
-    for (int lamp = 0; lamp < Rule.LAMP_COUNT; lamp++) drawLamp(painter, lamp);
+    boolean testing = isTesting();
+    for (int lamp = 0; lamp < Rule.LAMP_COUNT; lamp++) drawLamp(painter, lamp, testing);
 
     boolean people = hasPeople(owner.key);
     float height = people ? 32 : 41; // so that one row more fits too
@@ -168,15 +169,16 @@ public final class RuleEditPage extends Page {
       y += height;
     }
     drawRemove(painter, y, height);
-    if (isTesting()) navigator.redrawAfter(TEST_FRAME_MILLIS);
+    if (testing) navigator.redrawAfter(TEST_FRAME_MILLIS);
   }
 
   /** Every light keeps its own colour: faint when off, full when on or under the cursor. */
-  private void drawLamp(Painter painter, int lamp) {
+  private void drawLamp(Painter painter, int lamp, boolean testing) {
     float x = LAMPS_X + lamp * LAMPS_STEP;
     boolean chosen = rule.has(lamp);
     boolean underCursor = selected == LAMPS_ROW && lampCursor == lamp;
-    int alpha = Math.round(Palette.OPAQUE * brightness(lamp, chosen || underCursor));
+    float brightness = testing ? testBrightness(lamp) : chosen || underCursor ? 1 : UNCHOSEN;
+    int alpha = Math.round(Palette.OPAQUE * brightness);
     painter.circle(x, LAMPS_Y, LAMP_RADIUS, Palette.LAMPS[lamp], alpha);
     if (chosen) drawTick(painter, x, LAMPS_Y);
     if (underCursor) painter.ring(x, LAMPS_Y, CURSOR_RADIUS, 2, Palette.WHITE);
@@ -185,10 +187,9 @@ public final class RuleEditPage extends Page {
     painter.onTap(x - LAMPS_STEP / 2, 48, x + LAMPS_STEP / 2, 128, () -> toggleLamp(lamp));
   }
 
-  /** From 0 to 1. While the rule is tried the page moves with the phone's own lights. */
-  private float brightness(int lamp, boolean full) {
-    if (isTesting()) return DARKEST + (1 - DARKEST) * rule.glow(lamp, session.player.elapsedMillis());
-    return full ? 1 : UNCHOSEN;
+  /** While the rule is tried the page moves with the phone's own lights. From 0 to 1. */
+  private float testBrightness(int lamp) {
+    return DARKEST + (1 - DARKEST) * rule.glow(lamp, session.player.elapsedMillis());
   }
 
   private static void drawTick(Painter painter, float x, float y) {
