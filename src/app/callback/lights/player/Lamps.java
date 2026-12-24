@@ -15,7 +15,7 @@ final class Lamps {
   static final File DRIVER = new File("/sys/class/leds/aw91xxx_led/dim");
   private static final int UNKNOWN = -1;
 
-  private final File file;
+  final File file;
   /** What each light was last set to. */
   final int[] brightness = new int[Rule.LAMP_COUNT];
 
