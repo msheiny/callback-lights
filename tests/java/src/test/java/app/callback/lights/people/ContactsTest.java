@@ -1,7 +1,10 @@
-package app.callback.lights;
+package app.callback.lights.people;
 
 import static org.junit.Assert.*;
 
+import app.callback.lights.AddressBook;
+import app.callback.lights.TestPhone;
+import app.callback.lights.rules.RuleStore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -14,16 +17,17 @@ public class ContactsTest {
 
   // ---- the app's classes, in one place ----
 
-  private String names() { return String.join(", ", Contacts.names(phone.context())); }
-  private String rule(String what, String number) { return Contacts.rule(phone.context(), what, number); }
-  private String linked(String pkg, String name) { return Contacts.linked(phone.context(), pkg, name); }
-  private boolean allowed() { return Contacts.allowed(phone.context()); }
-  private void person(String key, String name) { Rule.addPerson(phone.context(), key, name); }
-  private static boolean matches(String name, String typed) { return Contacts.matches(name, typed); }
+  private ContactBook contacts() { return new ContactBook(phone.context()); }
+  private String names() { return String.join(", ", contacts().names()); }
+  private String rule(String what, String number) { return contacts().ruleForNumber(what, number); }
+  private String linked(String pkg, String name) { return contacts().ruleForSameNumber(pkg, name); }
+  private boolean allowed() { return contacts().isAllowed(); }
+  private void person(String key, String name) { new RuleStore(phone.context()).savePerson(key, name); }
+  private static boolean matches(String name, String typed) { return ContactMatch.nameMatches(name, typed); }
   /** The same whichever comes first. */
   private static boolean same(String a, String b) {
-    boolean one = Contacts.same(a, b);
-    assertEquals(one, Contacts.same(b, a));
+    boolean one = ContactMatch.sameNumber(a, b);
+    assertEquals(one, ContactMatch.sameNumber(b, a));
     return one;
   }
 

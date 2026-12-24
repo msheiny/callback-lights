@@ -10,6 +10,8 @@ import android.os.UserHandle;
 import android.service.notification.NotificationListenerService.Ranking;
 import android.service.notification.NotificationListenerService.RankingMap;
 import android.service.notification.StatusBarNotification;
+import app.callback.lights.people.RecentChatsAccess;
+import app.callback.lights.player.PlayerAccess;
 import java.time.Duration;
 import org.junit.Before;
 import org.junit.Test;
@@ -38,11 +40,11 @@ public class ListenerTest {
 
   private static boolean counts(StatusBarNotification n, RankingMap ranks) { return Listener.counts(n, ranks); }
   private String chat(StatusBarNotification n) { return listener.chat(n); }
-  private static String recent() { return Listener.recent.toString(); }
+  private static String recent() { return RecentChatsAccess.chats.toString(); }
 
-  private static String playing() {
+  private String playing() {
     shadowOf(Looper.getMainLooper()).idle();
-    return Player.key == null ? "" : Player.key + " " + Player.rule.lamps;
+    return PlayerAccess.playing(phone.context());
   }
 
   private SharedPreferences prefs() { return phone.context().getSharedPreferences("lights", 0); }
@@ -122,17 +124,17 @@ public class ListenerTest {
 
   @Test public void remembersSixtyChats() {
     for (int i = 1; i <= 60; i++) chat(message("n" + i));
-    assertEquals(60, Listener.recent.size());
-    assertTrue(Listener.recent.containsKey("org.chat/n1"));
+    assertEquals(60, RecentChatsAccess.chats.size());
+    assertTrue(RecentChatsAccess.chats.containsKey("org.chat/n1"));
     chat(message("n61"));
-    assertEquals(60, Listener.recent.size());
-    assertFalse(Listener.recent.containsKey("org.chat/n1"));
-    assertTrue(Listener.recent.containsKey("org.chat/n2"));
-    assertTrue(Listener.recent.containsKey("org.chat/n61"));
+    assertEquals(60, RecentChatsAccess.chats.size());
+    assertFalse(RecentChatsAccess.chats.containsKey("org.chat/n1"));
+    assertTrue(RecentChatsAccess.chats.containsKey("org.chat/n2"));
+    assertTrue(RecentChatsAccess.chats.containsKey("org.chat/n61"));
   }
 
   private String nameOf(String title) {
-    Listener.recent.clear();
+    RecentChatsAccess.chats.clear();
     chat(message(title));
     return recent();
   }
@@ -160,7 +162,8 @@ public class ListenerTest {
     assertEquals("{org.chat/g=Family}", recent());
     assertNull("not by who wrote", chat(group("Work", "Ann", "w")));
     chat(group("", "Ann", "e"));
-    assertEquals("without a title it has only the sender's name", "Ann", Listener.recent.get("org.chat/e"));
+    assertEquals("without a title it has only the sender's name", "Ann",
+      RecentChatsAccess.chats.get("org.chat/e"));
   }
 
   @Test public void findsWhoHasLightsOfTheirOwn() {

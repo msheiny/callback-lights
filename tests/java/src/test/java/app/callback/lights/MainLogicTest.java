@@ -9,6 +9,8 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.ResolveInfo;
 import android.content.Intent;
+import app.callback.lights.helper.Battery;
+import app.callback.lights.people.RecentChatsAccess;
 import java.nio.file.Files;
 import java.time.Duration;
 import java.util.List;
@@ -323,31 +325,31 @@ public class MainLogicTest {
   // ---- battery ----
 
   @Test public void current() {
-    assertEquals(0, main().milliamps());
+    assertEquals(0, Battery.milliamps());
     String[][] values = {{"-123999", "123"}, {"999", "0"}, {"1500000", "1500"}, {"x", "0"}, {"9999999999", "0"}};
     for (String[] v : values) {
       phone.battery("current_now", v[0]);
-      assertEquals(v[0], Integer.parseInt(v[1]), main().milliamps());
+      assertEquals(v[0], Integer.parseInt(v[1]), Battery.milliamps());
     }
   }
 
   @Test public void power() {
     phone.battery("current_now", "1500000");
-    assertEquals("1500 mA", main().charge());
+    assertEquals("1500 mA", Battery.chargingSpeed());
     phone.battery("voltage_now", "4200000");
-    assertEquals("6.3 W", main().charge());
+    assertEquals("6.3 W", Battery.chargingSpeed());
     phone.battery("voltage_now", "");
-    assertEquals("1500 mA", main().charge());
+    assertEquals("1500 mA", Battery.chargingSpeed());
     phone.battery("voltage_now", "0");
-    assertEquals("0.0 W", main().charge());
+    assertEquals("0.0 W", Battery.chargingSpeed());
   }
 
   @Test public void temperature() {
-    assertEquals(-99, main().temperature());
+    assertEquals(-99, Battery.temperature());
     String[][] values = {{"314", "31"}, {"315", "32"}, {"-4", "0"}, {"-55", "-5"}, {"x", "-99"}};
     for (String[] v : values) {
       phone.battery("temp", v[0]);
-      assertEquals(v[0], Integer.parseInt(v[1]), main().temperature());
+      assertEquals(v[0], Integer.parseInt(v[1]), Battery.temperature());
     }
   }
 
@@ -457,11 +459,11 @@ public class MainLogicTest {
     install("a.bee", "Bee", 30, false);
     AddressBook.install().add("Ann", "1").add("Mia", "2").add("Zed", "3").add("Has", "4");
     prefs().putString("n:a.bee/9", "Has").putString("n:a.bee/Named", "Named").commit();
-    Listener.recent.put("a.bee/1", "Old");
-    Listener.recent.put("other/1", "Other");
-    Listener.recent.put("a.bee/2", "Mia");
-    Listener.recent.put("a.bee/9", "Has");
-    Listener.recent.put("a.bee/5", "Named");
+    RecentChatsAccess.chats.put("a.bee/1", "Old");
+    RecentChatsAccess.chats.put("other/1", "Other");
+    RecentChatsAccess.chats.put("a.bee/2", "Mia");
+    RecentChatsAccess.chats.put("a.bee/9", "Has");
+    RecentChatsAccess.chats.put("a.bee/5", "Named");
     people("a.bee");
     assertEquals(
       "a.bee/2 / Mia / Wrote recently\na.bee/1 / Old / Wrote recently\n"
@@ -528,7 +530,7 @@ public class MainLogicTest {
   @Test public void goesFromLetterToLetter() {
     install("a.bee", "Bee", 30, false);
     AddressBook.install().add("Ann", "1").add("abe", "2").add("Bob", "3").add("Cat", "4").add("Cid", "5");
-    Listener.recent.put("a.bee/1", "Amy");
+    RecentChatsAccess.chats.put("a.bee/1", "Amy");
     people("a.bee"); // Amy who wrote, then abe Ann Bob Cat Cid
     String at = "";
     for (int i = 0; i < 5; i++) {
@@ -548,7 +550,7 @@ public class MainLogicTest {
   @Test public void aPersonStartsWithTheRuleOfTheApp() {
     install("a.bee", "Bee", 30, false);
     prefs().putString("r:a.bee", "5,2,3,0,2,0").commit();
-    Listener.recent.put("a.bee/7", "Mia");
+    RecentChatsAccess.chats.put("a.bee/7", "Mia");
     people("a.bee");
     main().addPerson(1); // there is no second one
     SharedPreferences p = phone.context().getSharedPreferences("lights", 0);

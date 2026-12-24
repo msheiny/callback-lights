@@ -4,6 +4,12 @@ import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.os.Looper;
+import app.callback.lights.helper.HelperAccess;
+import app.callback.lights.helper.HelperEvents;
+import app.callback.lights.people.RecentChatsAccess;
+import app.callback.lights.player.Player;
+import app.callback.lights.player.PlayerAccess;
+import app.callback.lights.rules.Rule;
 import java.nio.file.Files;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -19,23 +25,23 @@ public class TestPhoneTest {
   @Test public void second() throws Exception { startsCleanAndPlays(); }
 
   private void startsCleanAndPlays() throws Exception {
-    assertNull(Player.key);
-    assertNull(Events.watch);
-    assertTrue(Listener.recent.isEmpty());
+    assertNull(PlayerAccess.key(phone.context()));
+    assertNull(HelperAccess.watcher(phone.context()));
+    assertTrue(RecentChatsAccess.chats.isEmpty());
     assertEquals(0, phone.led().length());
 
     phone.battery("status", "Charging");
-    Events.start(phone.context());
-    assertTrue(Events.plugged);
-    Listener.recent.put("a/b", "B");
+    HelperEvents.get(phone.context()).start();
+    assertTrue(HelperAccess.isPluggedIn(phone.context()));
+    RecentChatsAccess.chats.put("a/b", "B");
     Rule red = new Rule();
     red.lamps = 1;
     red.mode = 0;
     red.level = 2;
-    Player.play(phone.context(), red, "test");
+    Player.get(phone.context()).play(red, "test");
     shadowOf(Looper.getMainLooper()).idle();
-    assertEquals("test", Player.key);
-    assertEquals(0xff, Player.now[0]);
+    assertEquals("test", PlayerAccess.key(phone.context()));
+    assertEquals(0xff, PlayerAccess.brightness(phone.context(), 0));
     assertEquals("0x00 0xff\n", new String(Files.readAllBytes(phone.led().toPath())));
   }
 }

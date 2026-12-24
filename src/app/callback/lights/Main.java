@@ -8,6 +8,11 @@ import android.graphics.*;
 import android.os.*;
 import android.provider.Settings;
 import android.view.*;
+import app.callback.lights.front.*;
+import app.callback.lights.helper.*;
+import app.callback.lights.people.*;
+import app.callback.lights.player.Player;
+import app.callback.lights.rules.*;
 import java.io.File;
 import java.util.*;
 
@@ -20,7 +25,7 @@ public class Main extends Activity {
   static final int[] COLORS = {0xffc4605a, 0xffcb8850, 0xffcdb260, 0xff68a874, 0xff5a98bb};
   static final String[] NAMES = {"Red", "Orange", "Yellow", "Green", "Blue"};
   static final String[] FIELDS = {"Lights", "Mode", "Time", "Speed", "Brightness"};
-  static final String[][] VALUES = {{"Off", "On"}, Rule.MODES, Rule.TIMES, Rule.SPEEDS, Rule.LEVELS};
+  static final String[][] VALUES = {{"Off", "On"}, RuleLabels.MODES, RuleLabels.TIMES, RuleLabels.SPEEDS, RuleLabels.LEVELS};
 
   final List<String[]> apps = new ArrayList<>(); // package, name
   final List<String[]> more = new ArrayList<>(); // not in the list: package, name, why
@@ -35,9 +40,17 @@ public class Main extends Activity {
   Rule rule = new Rule();
   boolean allowed;
   Screen view;
+  HelperFiles files;
+  RuleStore rules;
+  ContactBook contacts;
+  Player player;
+  FrontStatus frontStatus;
+  WeatherRequest weather;
 
   @Override public void onCreate(Bundle b) {
     super.onCreate(b);
+    files = new HelperFiles(this); rules = new RuleStore(this); contacts = new ContactBook(this); player = Player.get(this);
+    frontStatus = new FrontStatus(this); weather = new WeatherRequest(files);
     view = new Screen(this);
     view.setFocusable(true);
     view.setFocusableInTouchMode(true); // or Android uses the first arrow key only to leave touch mode
@@ -53,9 +66,9 @@ public class Main extends Activity {
     allowed = on != null && on.contains(getPackageName() + "/");
     if (screen == HOME) loadApps();
     // The helper reports in this folder. It has to be there without notification access too, or the helper is never seen.
-    Events.dir(this).mkdirs();
+    files.makeReportsFolder();
     // Without that access nobody may be reading the numbers of callers: they do not stay behind.
-    if (!allowed) for (String n : new String[]{"caller", "sender"}) new File(Events.dir(this), n).delete();
+    if (!allowed) files.deletePhoneNumbers();
     check(false);
     view.invalidate();
   }
@@ -102,11 +115,11 @@ public class Main extends Activity {
 
   String latest() { return up().getString("latest", ""); }
   /** The helper's version; helpers before 1.9.3 only said "1". */
-  String helperVersion() { return Events.read(new File(Events.dir(this), "helper")); }
+  String helperVersion() { return files.helperVersion(); }
   /** The helper is from before this app: someone updated only the app. Known without internet. */
-  boolean helperBehind() { return Events.helper(this) && newer(version(), helperVersion()); }
+  boolean helperBehind() { return files.isHelperInstalled() && newer(version(), helperVersion()); }
   boolean appOld() { return updates() && newer(latest(), version()); }
-  boolean helperOld() { return updates() && Events.helper(this) && newer(latest(), helperVersion()); }
+  boolean helperOld() { return updates() && files.isHelperInstalled() && newer(latest(), helperVersion()); }
 
   /** What can be downloaded on the Updates page: name, link, what it says under it.
    *  With the helper one file is enough: the helper carries the app of the same version. */
@@ -143,35 +156,35 @@ public class Main extends Activity {
 
   /** IPv6 on Wi-Fi as chosen here: "off", "on", or "" when never touched. The helper reads it. */
   File wifiFile() { return new File(getFilesDir(), "wifi-ipv6"); }
-  String wifi() { return Events.read(wifiFile()); }
+  String wifi() { return files.chosen("wifi-ipv6"); }
   void setWifi(boolean off) {
     try (java.io.FileWriter w = new java.io.FileWriter(wifiFile())) { w.write(off ? "off\n" : "on\n"); }
     catch (java.io.IOException e) { android.widget.Toast.makeText(this, "Could not save", android.widget.Toast.LENGTH_LONG).show(); }
     view.invalidate();
   }
   /** What the helper last did, so the page can say when it is done. */
-  String wifiDone() { return Events.read(new File(Events.dir(this), "wifi")); }
+  String wifiDone() { return files.reported("wifi"); }
 
   /** The phone's own blue light for chats: "on", or "off" / "" (the helper turns it off). The helper reads it. */
   File blueFile() { return new File(getFilesDir(), "blue-light"); }
-  boolean blue() { return "on".equals(Events.read(blueFile())); }
+  boolean blue() { return "on".equals(files.chosen("blue-light")); }
   void setBlue(boolean on) {
     try (java.io.FileWriter w = new java.io.FileWriter(blueFile())) { w.write(on ? "on\n" : "off\n"); }
     catch (java.io.IOException e) { android.widget.Toast.makeText(this, "Could not save", android.widget.Toast.LENGTH_LONG).show(); }
     view.invalidate();
   }
-  String blueDone() { return Events.read(new File(Events.dir(this), "blue")); }
+  String blueDone() { return files.reported("blue"); }
 
   /** How bright the light behind the number keys is: off, a percentage or full, and when that was chosen. The helper reads it. */
   static final String[] KEYPAD = {"off", "2", "5", "10", "25", "50", "full"}, KEYPAD_NAMES = {"Off", "2 %", "5 %", "10 %", "25 %", "50 %", "Full"};
   File keypadFile() { return new File(getFilesDir(), "keypad-light"); }
   /** What the helper last did; "no" in front when the phone's system does not let it dim the light. */
-  String keypadDone() { return Events.read(new File(Events.dir(this), "keypad-light")); }
-  boolean keypadWaits() { return !keypadDone().endsWith(Events.read(keypadFile())); }
+  String keypadDone() { return files.reported("keypad-light"); }
+  boolean keypadWaits() { return !keypadDone().endsWith(files.chosen("keypad-light")); }
   /** The phone's own switch for that light, in its Settings. Only a helper that can dim says where it stands. */
-  String keypadSwitch() { return Events.read(new File(Events.dir(this), "keypad-switch")); }
+  String keypadSwitch() { return files.reported("keypad-switch"); }
   int keypad() {
-    int i = Arrays.asList(KEYPAD).indexOf(Events.read(keypadFile()).split(" ")[0]);
+    int i = Arrays.asList(KEYPAD).indexOf(files.chosen("keypad-light").split(" ")[0]);
     if (keypadWaits()) return Math.max(i, 0);
     return keypadSwitch().equals("off") ? 0 : i > 0 ? i : KEYPAD.length - 1;
   }
@@ -185,16 +198,16 @@ public class Main extends Activity {
   /** Where sound goes: "auto" (the phone decides), "speaker" or "bluetooth". The helper reads it. */
   static final String[] SOUND = {"auto", "speaker", "bluetooth"}, SOUND_NAMES = {"Auto", "Speaker", "Bluetooth"};
   File soundFile() { return new File(getFilesDir(), "sound"); }
-  int sound() { int i = Arrays.asList(SOUND).indexOf(Events.read(soundFile())); return Math.max(i, 0); }
+  int sound() { int i = Arrays.asList(SOUND).indexOf(files.chosen("sound")); return Math.max(i, 0); }
   void setSound(int i) {
     try (java.io.FileWriter w = new java.io.FileWriter(soundFile())) { w.write(SOUND[i] + "\n"); }
     catch (java.io.IOException e) { android.widget.Toast.makeText(this, "Could not save", android.widget.Toast.LENGTH_LONG).show(); }
     view.invalidate();
   }
-  String soundDone() { return Events.read(new File(Events.dir(this), "sound")); }
+  String soundDone() { return files.reported("sound"); }
   /** Where sound goes right now, as the helper last heard from the phone. */
   String soundNow() {
-    String r = Events.read(new File(Events.dir(this), "route"));
+    String r = files.reported("route");
     if (r.startsWith("bluetooth")) return "Bluetooth";
     if (r.equals("speaker")) return "Speaker";
     if (r.startsWith("head")) return "Headphones";
@@ -203,7 +216,7 @@ public class Main extends Activity {
   }
 
   /** The phone has no Bluetooth device it could send sound to. A helper before 1.9.9 does not say. */
-  boolean noBluetooth() { return "no".equals(Events.read(new File(Events.dir(this), "bluetooth"))); }
+  boolean noBluetooth() { return "no".equals(files.reported("bluetooth")); }
 
   /** Left and right on a Tweaks row. */
   void tweak(int d) {
@@ -215,21 +228,21 @@ public class Main extends Activity {
 
   // ---- front screen: what is chosen here the helper gives to the phone's home screen ----
 
-  Front front = new Front();
+  FrontSettings front = new FrontSettings();
   static final int WEATHER = 5; // its row, the last one
 
   /** A helper before 2.0 knows nothing of it. */
-  boolean frontReady() { return Events.helper(this) && !Front.done(this).isEmpty(); }
+  boolean frontReady() { return frontStatus.isSupported(); }
 
-  void frontPage(int row) { front = Front.load(this); screen = FRONT; sel = row; view.invalidate(); }
+  void frontPage(int row) { front = FrontSettings.load(this); screen = FRONT; sel = row; view.invalidate(); }
 
   /** Left and right on a row; OK too, but on Weather that leads to the cities. */
   void tune(int i, int d) {
-    if (i == 0) front.on = !front.on || front.gaveUp(this);
-    else if (i == 1) front.plain = !front.plain;
-    else if (i == 2) front.mine = !front.mine;
-    else if (i == 3) front.hidden = !front.hidden;
-    else if (i == 4) front.dark = !front.dark;
+    if (i == 0) front.on = !front.on || frontStatus.isGivenUp(front);
+    else if (i == 1) front.signalHidden = !front.signalHidden;
+    else if (i == 2) front.myAppsOnly = !front.myAppsOnly;
+    else if (i == 3) front.namesHidden = !front.namesHidden;
+    else if (i == 4) front.messagesDark = !front.messagesDark;
     else if (front.city.isEmpty()) { cities(); return; }
     else front.turn(d);
     keep();
@@ -241,21 +254,17 @@ public class Main extends Activity {
   }
 
   /** While the weather is chosen here, the front screen starts with it when the phone is closed. The helper reads this. */
-  Boolean showing;
   boolean here;
   void show() {
     boolean now = here && front.on && !front.place.isEmpty() && (screen == FRONT && sel == WEATHER || screen == CITIES || screen == CITY);
-    if (showing != null && showing == now) return;
-    showing = now;
-    try (java.io.FileWriter w = new java.io.FileWriter(new File(getFilesDir(), "show"))) { w.write(now ? System.currentTimeMillis() + "\n" : ""); }
-    catch (java.io.IOException e) { } // it starts with the clock, as always
+    weather.update(now);
   }
 
   String frontSummary() {
-    if (!Events.helper(this)) return "Clock, music, messages. Needs the helper";
+    if (!files.isHelperInstalled()) return "Clock, music, messages. Needs the helper";
     if (!frontReady()) return "Clock, music, messages. Update the helper";
-    Front f = Front.load(this);
-    return f.on && f.old(this) ? "Update Sailfish OS first" : f.on && !f.gaveUp(this) ? "On" : "Off";
+    FrontSettings f = FrontSettings.load(this);
+    return f.on && frontStatus.needsNewerSystem(f) ? "Update Sailfish OS first" : f.on && !frontStatus.isGivenUp(f) ? "On" : "Off";
   }
 
   final List<String[]> found = new ArrayList<>(); // cities: place, name, where it is
@@ -296,11 +305,11 @@ public class Main extends Activity {
     int now = ++asking;
     found.clear(); lost = false; looking = s.length() > 1;
     if (looking) view.postDelayed(() -> { if (now == asking && screen == CITY) new Thread(() -> {
-      List<String[]> l = Front.cities(s);
+      List<FoundCity> l = CitySearch.search(s);
       view.post(() -> {
         if (now != asking) return; // typed on
         looking = false; lost = l == null;
-        if (l != null) found.addAll(l);
+        if (l != null) for (FoundCity city : l) found.add(new String[]{city.place, city.name, city.country});
         view.invalidate();
       });
     }).start(); }, 800);
@@ -309,16 +318,6 @@ public class Main extends Activity {
   void pick(int i) {
     if (i >= found.size()) return;
     front.add(found.get(i)[0], found.get(i)[2]); keep(); frontPage(WEATHER);
-  }
-
-  int milliamps() { try { return Math.abs(Integer.parseInt(Events.read(new File(Events.batteryDir, "current_now")))) / 1000; } catch (NumberFormatException e) { return 0; } }
-
-  /** How fast it charges, in watts. */
-  String charge() {
-    int ma = milliamps();
-    float volts;
-    try { volts = Integer.parseInt(Events.read(new File(Events.batteryDir, "voltage_now"))) / 1e6f; } catch (NumberFormatException e) { return ma + " mA"; }
-    return String.format(Locale.US, "%.1f W", ma * volts / 1000);
   }
 
   long asked;
@@ -333,21 +332,18 @@ public class Main extends Activity {
   /** What the helper last counted since the phone was unplugged. */
   Map<String, Integer> batteryStats() {
     Map<String, Integer> v = new HashMap<>();
-    for (String kv : Events.read(new File(Events.dir(this), "battery-stats")).split(" ")) {
+    for (String kv : files.reported("battery-stats").split(" ")) {
       int e = kv.indexOf('=');
       if (e > 0) try { v.put(kv.substring(0, e), Integer.parseInt(kv.substring(e + 1))); } catch (NumberFormatException x) { }
     }
     return v;
   }
 
-  /** Battery temperature in °C, or -99 when the phone does not say. */
-  int temperature() { try { return Math.round(Integer.parseInt(Events.read(new File(Events.batteryDir, "temp"))) / 10f); } catch (NumberFormatException e) { return -99; } }
-
   String version() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (PackageManager.NameNotFoundException e) { return ""; } }
 
   static String duration(int s) { int h = s / 3600, m = s / 60 % 60; return h > 0 ? h + " h " + m + " min" : m + " min"; }
 
-  @Override protected void onPause() { super.onPause(); Player.stop("test"); here = false; show(); }
+  @Override protected void onPause() { super.onPause(); player.stop(Player.TEST); here = false; show(); }
 
   void loadApps() {
     PackageManager pm = getPackageManager();
@@ -358,24 +354,29 @@ public class Main extends Activity {
       boolean system = (i.activityInfo.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
       if (p.equals(getPackageName()) || !seen.add(p)) continue;
       String name = i.activityInfo.applicationInfo.loadLabel(pm).toString();
-      Boolean said = Rule.listed(this, p);
-      boolean sends = Rule.own(this, p) || Rule.prefs(this).contains("s:" + p) || canNotify(pm, p);
+      Boolean said = rules.listed(p);
+      boolean sends = rules.hasRule(p) || rules.hasNotified(p) || canNotify(pm, p);
       if (said != null ? said : !system && sends) apps.add(new String[]{p, name});
       else more.add(new String[]{p, name, said != null ? "Removed" : sends ? "System app" : "No notifications"});
     }
-    if (Events.helper(this)) for (String[] e : Events.ROWS)
-      if (Boolean.FALSE.equals(Rule.listed(this, e[0]))) more.add(new String[]{e[0], e[1], "Removed"});
+    if (files.isHelperInstalled()) for (RuleOwner e : RuleKeys.EVENTS)
+      if (rules.isRemoved(e.key)) more.add(new String[]{e.key, e.name, "Removed"});
     more.sort((x, y) -> x[1].compareToIgnoreCase(y[1]));
     apps.sort((x, y) -> {
-      boolean a = Rule.own(this, x[0]), b = Rule.own(this, y[0]);
+      boolean a = rules.hasRule(x[0]), b = rules.hasRule(y[0]);
       return a != b ? (a ? -1 : 1) : x[1].compareToIgnoreCase(y[1]);
     });
-    if (Events.helper(this)) for (int i = Events.ROWS.length - 1; i >= 0; i--)
-      if (!Boolean.FALSE.equals(Rule.listed(this, Events.ROWS[i][0]))) apps.add(0, Events.ROWS[i]);
-    for (int i = apps.size() - 1; i >= 0; i--) apps.addAll(i + 1, Rule.people(this, apps.get(i)[0]));
+    if (files.isHelperInstalled()) for (int i = RuleKeys.EVENTS.size() - 1; i >= 0; i--) {
+      RuleOwner e = RuleKeys.EVENTS.get(i);
+      if (!rules.isRemoved(e.key)) apps.add(0, new String[]{e.key, e.name});
+    }
+    for (int i = apps.size() - 1; i >= 0; i--) {
+      int at = i + 1;
+      for (RuleOwner person : rules.people(apps.get(i)[0])) apps.add(at++, new String[]{person.key, person.name});
+    }
     apps.add(new String[]{ADD_ROW, "Add to list"});
     // Where Calls and SMS will be once the helper is there, so nobody has to scroll for it.
-    if (!Events.helper(this)) apps.add(0, new String[]{HELPER_ROW, "Calls, SMS, charging"});
+    if (!files.isHelperInstalled()) apps.add(0, new String[]{HELPER_ROW, "Calls, SMS, charging"});
     if (screen == HOME) sel = Math.min(sel, apps.size() - 1);
   }
 
@@ -390,34 +391,33 @@ public class Main extends Activity {
 
   // ---- what the keys do ----
 
-  int count() { return screen == MENU ? ROWS.length : screen == FRONT ? (frontReady() ? WEATHER + 1 : 1) : screen == CITY ? found.size() : screen == CITIES ? Math.min(Front.MOST, front.places.size() + 1) : screen == GUIDE ? PAGES.length - 2 : screen == UPDATES ? 1 + (busy() ? 0 : downloads().size()) : screen == BATTERY ? 1 : screen == TWEAKS ? (Events.helper(this) ? 4 : 1) : screen == HOME ? apps.size() : screen == ADD ? more.size() : screen == PEOPLE ? chats.size() : screen == QUIET ? 3 : removeRow() + 1; }
+  int count() { return screen == MENU ? ROWS.length : screen == FRONT ? (frontReady() ? WEATHER + 1 : 1) : screen == CITY ? found.size() : screen == CITIES ? Math.min(FrontSettings.MOST_PLACES, front.places.size() + 1) : screen == GUIDE ? PAGES.length - 2 : screen == UPDATES ? 1 + (busy() ? 0 : downloads().size()) : screen == BATTERY ? 1 : screen == TWEAKS ? (files.isHelperInstalled() ? 4 : 1) : screen == HOME ? apps.size() : screen == ADD ? more.size() : screen == PEOPLE ? chats.size() : screen == QUIET ? 3 : removeRow() + 1; }
 
   /** On the page of an app, calls or SMS, row 6 leads to its people. */
-  boolean hasPeople() { String k = apps.get(app)[0]; return !Rule.isPerson(k) && (!k.startsWith("@") || k.equals(Events.CALL) || k.equals(Events.MISSED) || k.equals(Events.SMS)); }
+  boolean hasPeople() { String k = apps.get(app)[0]; return !RuleKeys.isPerson(k) && (!k.startsWith("@") || k.equals(RuleKeys.CALL) || k.equals(RuleKeys.MISSED_CALL) || k.equals(RuleKeys.SMS)); }
 
   int removeRow() { return hasPeople() ? 7 : 6; }
 
   void people() {
-    Player.stop("test");
+    player.stop(Player.TEST);
     String pkg = apps.get(app)[0];
-    SharedPreferences had = Rule.prefs(this);
     everyone.clear();
     Set<String> names = new HashSet<>();
-    for (String[] p : Rule.people(this, pkg)) names.add(p[1]);
-    for (Map.Entry<String, String> e : Listener.recent.entrySet()) {
-      if (!Rule.app(e.getKey()).equals(pkg) || had.contains("n:" + e.getKey()) || had.contains("n:" + Rule.person(pkg, e.getValue()))) continue;
+    for (RuleOwner p : rules.people(pkg)) names.add(p.name);
+    for (Map.Entry<String, String> e : RecentChats.all().entrySet()) {
+      if (!RuleKeys.appOf(e.getKey()).equals(pkg) || rules.hasPerson(e.getKey()) || rules.hasPerson(RuleKeys.person(pkg, e.getValue()))) continue;
       everyone.add(0, new String[]{e.getKey(), e.getValue(), "Wrote recently"});
       names.add(e.getValue());
     }
     // Messengers show a contact under the name it has in the contacts, so the name is enough.
-    for (String n : Contacts.names(this)) if (!names.contains(n)) everyone.add(new String[]{Rule.person(pkg, n), n, "Contact"});
+    for (String n : contacts.names()) if (!names.contains(n)) everyone.add(new String[]{RuleKeys.person(pkg, n), n, "Contact"});
     screen = PEOPLE; lastKey = -1; type("");
   }
 
   void type(String s) {
     typed = s; sel = 0; top = 0; chats.clear();
     if (screen == CITY) look();
-    else for (String[] p : everyone) if (s.isEmpty() || Contacts.matches(p[1], s)) chats.add(p);
+    else for (String[] p : everyone) if (s.isEmpty() || ContactMatch.nameMatches(p[1], s)) chats.add(p);
     view.invalidate();
   }
 
@@ -442,7 +442,7 @@ public class Main extends Activity {
   String initial(int i) { String[] p = chats.get(i); return p[2] + p[1].substring(0, p[1].offsetByCodePoints(0, 1)).toUpperCase(); }
 
   void choose() {
-    if (!Contacts.allowed(this)) requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, 1);
+    if (!contacts.isAllowed()) requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, 1);
     people();
   }
 
@@ -452,9 +452,9 @@ public class Main extends Activity {
   void addPerson(int i) {
     if (i >= chats.size()) return;
     String key = chats.get(i)[0];
-    Rule r = Rule.load(this, apps.get(app)[0]);
-    r.on = true; r.save(this, key);
-    Rule.addPerson(this, key, chats.get(i)[1]);
+    Rule r = rules.load(apps.get(app)[0]);
+    r.on = true; rules.save(key, r);
+    rules.savePerson(key, chats.get(i)[1]);
     home(key); open(sel);
   }
 
@@ -467,21 +467,21 @@ public class Main extends Activity {
   void add(int i) {
     if (i >= more.size()) return;
     String pkg = more.get(i)[0];
-    Rule.list(this, pkg, true); charging(pkg); home(pkg);
+    rules.setListed(pkg, true); charging(pkg); home(pkg);
   }
 
   void remove() {
-    Player.stop("test");
+    player.stop(Player.TEST);
     int at = app;
     String key = apps.get(app)[0];
-    if (Rule.isPerson(key)) { Rule.removePerson(this, key); home(Rule.app(key)); return; }
-    Rule.list(this, apps.get(app)[0], false); charging(apps.get(app)[0]); home(""); sel = Math.min(at, apps.size() - 1);
+    if (RuleKeys.isPerson(key)) { rules.removePerson(key); home(RuleKeys.appOf(key)); return; }
+    rules.setListed(apps.get(app)[0], false); charging(apps.get(app)[0]); home(""); sel = Math.min(at, apps.size() - 1);
   }
 
   void open(int i) {
     if (apps.get(i)[0].equals(ADD_ROW)) { screen = ADD; sel = 0; view.invalidate(); return; }
     if (apps.get(i)[0].equals(HELPER_ROW)) { helperPage(HOME); return; }
-    app = i; rule = Rule.load(this, apps.get(i)[0]); screen = EDIT; sel = 0; lamp = rule.lamps == 0 ? 0 : Integer.numberOfTrailingZeros(rule.lamps); view.invalidate(); }
+    app = i; rule = rules.load(apps.get(i)[0]); screen = EDIT; sel = 0; lamp = rule.lamps == 0 ? 0 : Integer.numberOfTrailingZeros(rule.lamps); view.invalidate(); }
 
   void helperPage(int from) { helperFrom = from; screen = HELPER; sel = 0; view.invalidate(); }
 
@@ -499,7 +499,7 @@ public class Main extends Activity {
   }
 
   void back() {
-    Player.stop("test");
+    player.stop(Player.TEST);
     if (screen == MENU) { finish(); return; }
     if (screen == HOME || screen == FRONT || screen == BATTERY || screen == TWEAKS || screen == UPDATES || screen == HELPER && helperFrom == MENU) { menu(screen); return; }
     if (screen == GUIDE) { frontPage(0); return; }
@@ -509,17 +509,17 @@ public class Main extends Activity {
     if (screen == CITY) { asking++; if (front.places.isEmpty()) frontPage(WEATHER); else { cities(); sel = front.places.size(); } return; }
     if (screen == CITIES) { frontPage(WEATHER); return; }
     if (screen == PEOPLE) { open(app); sel = 6; return; }
-    home(screen == EDIT ? apps.get(app)[0] : screen == ADD ? ADD_ROW : screen == HELPER && !Events.helper(this) ? HELPER_ROW : "");
+    home(screen == EDIT ? apps.get(app)[0] : screen == ADD ? ADD_ROW : screen == HELPER && !files.isHelperInstalled() ? HELPER_ROW : "");
   }
 
   void action() {
     if (screen == FRONT) { guide(); return; }
     if (screen == CITIES) { removeCity(sel); return; }
     if (locked()) return;
-    if (screen == HELPER) { if (!Events.helper(this) || helperBehind()) download(); }
+    if (screen == HELPER) { if (!files.isHelperInstalled() || helperBehind()) download(); }
     else if (screen == UPDATES) check(true);
     else if (screen == HOME) { screen = QUIET; sel = 0; }
-    else if (screen == EDIT) { if ("test".equals(Player.key)) Player.stop("test"); else Player.play(this, rule, "test"); }
+    else if (screen == EDIT) { if (player.isPlaying(Player.TEST)) player.stop(Player.TEST); else player.play(rule, Player.TEST); }
     view.invalidate();
     view.postInvalidateDelayed(80); // the player answers from its own thread
   }
@@ -531,11 +531,11 @@ public class Main extends Activity {
     else if (screen == CITIES) city(sel);
     else if (screen == CITY) pick(sel);
     else if (screen == GUIDE) return;
-    else if (screen == BATTERY) { if (!Events.helper(this)) helperPage(BATTERY); }
-    else if (screen == TWEAKS) { if (Events.helper(this)) tweak(1); else helperPage(TWEAKS); }
+    else if (screen == BATTERY) { if (!files.isHelperInstalled()) helperPage(BATTERY); }
+    else if (screen == TWEAKS) { if (files.isHelperInstalled()) tweak(1); else helperPage(TWEAKS); }
     else if (screen == UPDATES) { if (sel == 0) setUpdates(!updates()); else get(sel - 1); }
     else if (screen == HOME) open(sel);
-    else if (screen == HELPER) { if (Events.helper(this) && !helperBehind()) home(Events.ROWS[0][0]); else download(); }
+    else if (screen == HELPER) { if (files.isHelperInstalled() && !helperBehind()) home(RuleKeys.CALL); else download(); }
     else if (screen == ADD) add(sel);
     else if (screen == EDIT && sel == 0) toggle(lamp);
     else if (screen == PEOPLE) addPerson(sel);
@@ -558,23 +558,23 @@ public class Main extends Activity {
 
   void toggle(int i) { lamp = i; sel = 0; rule.lamps ^= 1 << i; saved(); }
 
-  void saved() { Player.stop("test"); rule.save(this, apps.get(app)[0]); charging(apps.get(app)[0]); view.invalidate(); }
+  void saved() { player.stop(Player.TEST); rules.save(apps.get(app)[0], rule); charging(apps.get(app)[0]); view.invalidate(); }
 
   /** Charging may be lit right now: let it follow the change. */
-  void charging(String pkg) { if (pkg.equals(Events.CHARGE) || pkg.equals(Events.FULL)) Events.battery(getApplicationContext(), false); }
+  void charging(String pkg) { HelperEvents.get(this).ruleChanged(pkg); }
 
   void change(int d) {
     if (screen == PEOPLE) { letter(d); return; }
-    if (screen == TWEAKS) { if (Events.helper(this)) tweak(d); return; }
+    if (screen == TWEAKS) { if (files.isHelperInstalled()) tweak(d); return; }
     if (screen == FRONT) { if (frontReady()) tune(sel, d); return; }
     if (screen == BATTERY || screen == CITY || screen == CITIES || screen == GUIDE) return;
     if (screen == UPDATES) { if (sel == 0) setUpdates(!updates()); return; }
     if (screen == MENU || screen == HELPER || screen == HOME || screen == ADD || screen == EDIT && sel >= 6) return;
     if (screen == QUIET) {
-      SharedPreferences p = Rule.prefs(this);
-      if (sel == 0) p.edit().putBoolean("quiet", !p.getBoolean("quiet", true)).apply();
-      else { String k = sel == 1 ? "from" : "to"; p.edit().putInt(k, (p.getInt(k, sel == 1 ? 23 : 7) + d + 24) % 24).apply(); }
-      Front.changed(this);
+      QuietHours q = new QuietHours(this);
+      if (sel == 0) q.setOn(!q.isOn());
+      else if (sel == 1) q.setFromHour((q.fromHour() + d + 24) % 24);
+      else q.setToHour((q.toHour() + d + 24) % 24);
       view.invalidate();
       return;
     }
@@ -753,7 +753,7 @@ public class Main extends Activity {
       float d = getWidth() / 320f;
       H = getHeight() / d; c.scale(d, d); c.drawColor(0xff101315); taps.clear();
       String title = "Notifications", left = "Back", right = "";
-      boolean helper = Events.helper(m), waits = false, turns = false; // waits for the helper, for the internet
+      boolean helper = m.files.isHelperInstalled(), waits = false, turns = false; // waits for the helper, for the internet
       m.show();
       if (m.screen == MENU) {
         title = "Lights"; left = "Exit";
@@ -761,7 +761,7 @@ public class Main extends Activity {
           {"Front screen", m.frontSummary()},
           {"Notifications", m.allowed ? "Colours for each app" : "Needs notification access"},
           {"Tweaks", helper ? "Keypad backlight and more" : "Keypad backlight. Needs the helper"},
-          {"Battery", Events.read(new File(Events.batteryDir, "capacity")) + " %, " + (Events.read(new File(Events.batteryDir, "status")).equals("Charging") ? "charging " + m.charge() : "using " + m.milliamps() + " mA")},
+          {"Battery", Battery.capacity() + " %, " + (Battery.status().equals("Charging") ? "charging " + Battery.chargingSpeed() : "using " + Battery.milliamps() + " mA")},
           {"Helper", helper ? (m.helperBehind() ? "Older than Lights. Update it" : "Installed") : "Calls, SMS, charging. Not installed"},
           {"Updates", m.updatesSummary()}};
         for (int i = 0; i < 6; i++) { float y = 46 + i * 56; int at = i; row(c, i, y, rows[i][0], rows[i][1], i == 5 ? 200 : 270); tap(0, y, 320, y + 56, () -> m.openMenu(at)); }
@@ -777,12 +777,12 @@ public class Main extends Activity {
         postInvalidateDelayed(1000); // notices when it is there
       } else if (m.screen == FRONT) {
         title = "Front screen"; right = "Help";
-        Front f = m.front;
-        String done = Front.done(m), city = Front.name(f.place);
-        boolean old = f.on && f.old(m), failed = f.gaveUp(m), on = f.on && !failed;
-        waits = Front.file(m).exists() && !done.endsWith(" " + f.id);
-        String[][] rows = {{"Front screen", on ? "On" : "Off"}, {"Signal, Wi-Fi", f.plain ? "Hidden" : "Shown"}, {"Apps", f.mine ? "My apps" : "All"}, {"Names", f.hidden ? "Hidden" : "Shown"},
-          {"New message", f.dark ? "Stays dark" : "Lights up"}, {"Weather", city.isEmpty() ? "Off" : city}};
+        FrontSettings f = m.front;
+        String city = FrontSettings.nameOf(f.place);
+        boolean old = f.on && m.frontStatus.needsNewerSystem(f), failed = m.frontStatus.isGivenUp(f), on = f.on && !failed;
+        waits = m.frontStatus.isWaiting(f);
+        String[][] rows = {{"Front screen", on ? "On" : "Off"}, {"Signal, Wi-Fi", f.signalHidden ? "Hidden" : "Shown"}, {"Apps", f.myAppsOnly ? "My apps" : "All"}, {"Names", f.namesHidden ? "Hidden" : "Shown"},
+          {"New message", f.messagesDark ? "Stays dark" : "Lights up"}, {"Weather", city.isEmpty() ? "Off" : city}};
         for (int i = 0; i < rows.length; i++) option(c, i, 42 + i * 37, 37, rows[i][0], rows[i][1]);
         String[][] words = {
           old ? new String[]{"Update Sailfish OS first:", "Settings, System, Sailfish", "OS updates. Yours is too old", "to show this. Then turn it", "on here again."}
@@ -797,8 +797,8 @@ public class Main extends Activity {
           f.places.isEmpty() ? new String[]{"Press OK to pick your city.", "The forecast is from", "open-meteo.com, once an", "hour at most.", "Off: nothing is asked."}
             : city.isEmpty() ? new String[]{"Off: nothing is asked.", "Left, right: your cities.", "OK: add or remove one."}
             : new String[]{"Left, right: your cities, or", "Off. OK: add or remove one.", on ? "Close the phone now and" : "Turn on the front screen", on ? "this city shows first." : "above to see it there.", "From open-meteo.com."}};
-        String clock = f.plain ? "plain" : "clock";
-        String[] pictures = {clock, clock, f.mine ? "message" : "news", f.hidden ? "hidden" : "message", f.dark ? null : f.hidden ? "hidden" : "message", "weather"};
+        String clock = f.signalHidden ? "plain" : "clock";
+        String[] pictures = {clock, clock, f.myAppsOnly ? "message" : "news", f.namesHidden ? "hidden" : "message", f.messagesDark ? null : f.namesHidden ? "hidden" : "message", "weather"};
         int at = Math.min(m.sel, WEATHER);
         preview(c, 274, pictures[at], at == WEATHER ? city : "", on && (at != WEATHER || !city.isEmpty()));
         for (int i = 0; i < words[at].length; i++) text(c, words[at][i], TEXT, 289 + i * 21, 16, GREY, Paint.Align.LEFT, 198);
@@ -813,12 +813,12 @@ public class Main extends Activity {
         text(c, (m.sel > 0 ? "\u25b2" : "") + (m.sel < PAGES.length - 3 ? " \u25bc" : ""), 304, H - 16, 15, TEAL, Paint.Align.RIGHT, 60);
         tap(0, 46, 320, H - 44, () -> { m.sel = (m.sel + 1) % (PAGES.length - 2); invalidate(); });
       } else if (m.screen == CITIES) {
-        title = "Weather"; Front f = m.front; int n = f.places.size();
+        title = "Weather"; FrontSettings f = m.front; int n = f.places.size();
         for (int i = 0; i < m.count(); i++) {
           float y = 46 + i * 56; int at = i;
-          String first = i < n && f.places.get(i).equals(f.place) ? "Shows first" : "", in = i < n ? f.where.get(i) : "";
+          String first = i < n && f.places.get(i).equals(f.place) ? "Shows first" : "", in = i < n ? f.countries.get(i) : "";
           if (i == n) row(c, i, y, "Add a city", "Up to three", 270);
-          else row(c, i, y, Front.name(f.places.get(i)), in.isEmpty() || first.isEmpty() ? in + first : first + ", " + in, 270);
+          else row(c, i, y, FrontSettings.nameOf(f.places.get(i)), in.isEmpty() || first.isEmpty() ? in + first : first + ", " + in, 270);
           tap(0, y, 320, y + 56, () -> m.city(at));
         }
         if (m.sel < n) right = "Remove";
@@ -837,11 +837,11 @@ public class Main extends Activity {
       } else if (m.screen == BATTERY) {
         title = "Battery";
         postInvalidateDelayed(2000); // live numbers
-        String st = Events.read(new File(Events.batteryDir, "status"));
+        String st = Battery.status();
         boolean charging = st.equals("Charging") || st.equals("Full");
-        text(c, Events.read(new File(Events.batteryDir, "capacity")) + " %", 16, 86, 34, WHITE, Paint.Align.LEFT, 140);
-        text(c, st.equals("Full") ? "Full" : charging ? "Charging " + m.charge() : "Using " + m.milliamps() + " mA now", 304, 70, 18, GREY, Paint.Align.RIGHT, 160);
-        int temp = m.temperature();
+        text(c, Battery.capacity() + " %", 16, 86, 34, WHITE, Paint.Align.LEFT, 140);
+        text(c, st.equals("Full") ? "Full" : charging ? "Charging " + Battery.chargingSpeed() : "Using " + Battery.milliamps() + " mA now", 304, 70, 18, GREY, Paint.Align.RIGHT, 160);
+        int temp = Battery.temperature();
         // Batteries like 15 to 35 °C; from about 45 °C on, heat wears them out faster.
         if (temp > -50) text(c, "Battery " + temp + " °C" + (temp >= 45 ? ", hot" : ""), 304, 94, 18, temp >= 45 ? 0xffe0786f : GREY, Paint.Align.RIGHT, 160);
         if (!helper) {
@@ -945,9 +945,9 @@ public class Main extends Activity {
           tap(0, y, 320, y + 56, () -> m.open(at));
           if (pkg.equals(ADD_ROW)) { row(c, i, y, "Add to list", m.more.size() + " not in the list", 270); continue; }
           if (pkg.equals(HELPER_ROW)) { row(c, i, y, "Calls, SMS, charging", "Install the helper", 270); continue; }
-          Rule r = Rule.load(m, pkg);
-          boolean person = Rule.isPerson(pkg); // under their app, a step in
-          row(c, i, y, person ? 56 : 36, m.apps.get(i)[1], r.summary(pkg), person ? 176 : 196);
+          Rule r = m.rules.load(pkg);
+          boolean person = RuleKeys.isPerson(pkg); // under their app, a step in
+          row(c, i, y, person ? 56 : 36, m.apps.get(i)[1], RuleLabels.summary(r, pkg), person ? 176 : 196);
           for (int k = 0; k < 5; k++) { p.setColor(r.has(k) ? COLORS[k] : UNLIT); if (r.has(k) && !r.on) p.setAlpha(90); c.drawCircle(248 + k * 13, y + 28, 4, p); }
         }
       } else if (m.screen == HELPER && helper) {
@@ -979,7 +979,7 @@ public class Main extends Activity {
       } else if (m.screen == PEOPLE) {
         title = search("Type a name to search"); left = m.typed.isEmpty() ? "Back" : "Delete";
         if (!m.typed.isEmpty()) { if (m.chats.isEmpty()) note(c, 80, "Nobody found."); }
-        else if (!Contacts.allowed(m)) { if (m.chats.isEmpty()) note(c, 80, "To choose from your contacts,", "Lights has to see them.", "", "Go back, choose Add a person", "again and allow contacts.", "", "If it no longer asks, allow them", "for Lights in Android settings."); }
+        else if (!m.contacts.isAllowed()) { if (m.chats.isEmpty()) note(c, 80, "To choose from your contacts,", "Lights has to see them.", "", "Go back, choose Add a person", "again and allow contacts.", "", "If it no longer asks, allow them", "for Lights in Android settings."); }
         else if (m.chats.isEmpty()) note(c, 80, "No contacts with a number.");
         for (int end = scroll(m.chats.size()), i = m.top; i < end; i++) {
           float y = 46 + (i - m.top) * 56; int at = i;
@@ -987,12 +987,12 @@ public class Main extends Activity {
           tap(0, y, 320, y + 56, () -> m.addPerson(at));
         }
       } else if (m.screen == EDIT) {
-        boolean test = "test".equals(Player.key);
+        boolean test = m.player.isPlaying(Player.TEST);
         title = m.apps.get(m.app)[1]; right = test ? "Stop" : "Test";
         for (int i = 0; i < 5; i++) {
           float x = 44 + i * 58; int at = i; boolean lit = m.rule.has(i), here = m.sel == 0 && m.lamp == i;
           // Every light keeps its own colour: faint when off, full when on or under the cursor.
-          float a = test ? .18f + .82f * m.rule.glow(i, SystemClock.elapsedRealtime() - Player.start) : lit || here ? 1 : .3f;
+          float a = test ? .18f + .82f * m.rule.glow(i, m.player.elapsedMillis()) : lit || here ? 1 : .3f;
           p.setColor(COLORS[i]); p.setAlpha(Math.round(255 * a));
           c.drawCircle(x, 76, 16, p);
           if (lit) {
@@ -1005,7 +1005,7 @@ public class Main extends Activity {
         }
         boolean people = m.hasPeople(); int h = people ? 32 : 41, last = 134 + (people ? 6 : 5) * h;
         int[] v = {m.rule.on ? 1 : 0, m.rule.mode, m.rule.time, m.rule.speed, m.rule.level};
-        for (int i = 0; i < 5; i++) option(c, i + 1, 134 + i * h, h, FIELDS[i], i == 2 ? Rule.time(v[2], m.apps.get(m.app)[0]) : VALUES[i][v[i]]);
+        for (int i = 0; i < 5; i++) option(c, i + 1, 134 + i * h, h, FIELDS[i], i == 2 ? RuleLabels.time(v[2], m.apps.get(m.app)[0]) : VALUES[i][v[i]]);
         if (people) {
           if (m.sel == 6) selected(c, 134 + 5 * h, h);
           text(c, "Add a person", 16, 134 + 5.5f * h + 7, 20, WHITE, Paint.Align.LEFT, 270);
@@ -1016,14 +1016,14 @@ public class Main extends Activity {
         text(c, "Remove from list", 16, last + h / 2f + 7, 20, WHITE, Paint.Align.LEFT, 290);
         tap(0, last, 320, last + h, m::remove);
         if (test) postInvalidateDelayed(50);
-        if (!Player.reachable()) title = "Lights can't be reached";
+        if (!m.player.canReachLamps()) title = "Lights can't be reached";
       } else {
-        SharedPreferences s = Rule.prefs(m);
+        QuietHours q = new QuietHours(m);
         title = "Quiet hours";
-        option(c, 0, 46, 56, "Quiet hours", s.getBoolean("quiet", true) ? "On" : "Off");
-        option(c, 1, 102, 56, "From", String.format("%02d:00", s.getInt("from", 23)));
-        option(c, 2, 158, 56, "To", String.format("%02d:00", s.getInt("to", 7)));
-        if (Front.load(m).on) note(c, 248, "Lights stay off during quiet hours,", "and a new message does not light", "the front screen. Calls still do.");
+        option(c, 0, 46, 56, "Quiet hours", q.isOn() ? "On" : "Off");
+        option(c, 1, 102, 56, "From", String.format("%02d:00", q.fromHour()));
+        option(c, 2, 158, 56, "To", String.format("%02d:00", q.toHour()));
+        if (FrontSettings.load(m).on) note(c, 248, "Lights stay off during quiet hours,", "and a new message does not light", "the front screen. Calls still do.");
         else note(c, 248, "Lights stay off during quiet hours.", "Messages still arrive as usual.");
       }
       turns |= slow(waits);
