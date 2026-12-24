@@ -1,13 +1,13 @@
 package app.callback.lights;
 
 import android.content.Context;
-import android.os.Handler;
-import android.os.Looper;
+import app.callback.lights.helper.HelperAccess;
+import app.callback.lights.people.RecentChatsAccess;
+import app.callback.lights.player.PlayerAccess;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.util.Arrays;
 import org.junit.rules.ExternalResource;
 import org.junit.rules.TemporaryFolder;
 import org.robolectric.RuntimeEnvironment;
@@ -27,32 +27,18 @@ public class TestPhone extends ExternalResource {
     battery = folder.newFolder("battery");
     resetPlayer();
     resetEvents();
-    Listener.recent.clear();
+    RecentChatsAccess.chats.clear();
   }
 
   @Override protected void after() {
-    Player.h.removeCallbacksAndMessages(null);
-    if (Events.watch != null) Events.watch.stopWatching();
+    PlayerAccess.cancel(context());
+    HelperAccess.stop(context());
     folder.delete();
   }
 
-  private void resetPlayer() {
-    Player.FILE = led.getPath();
-    Player.h = new Handler(Looper.getMainLooper());
-    Arrays.fill(Player.now, -1);
-    Player.lock = null;
-    Player.app = null;
-    Player.rule = Player.ambient = null;
-    Player.key = null;
-    Player.start = Player.end = 0;
-  }
+  private void resetPlayer() { PlayerAccess.reset(context(), led); }
 
-  private void resetEvents() {
-    Events.batteryDir = battery;
-    Events.watch = null;
-    Events.plugged = Events.full = Events.ringing = false;
-    Events.shown = Events.caller = "";
-  }
+  private void resetEvents() { HelperAccess.reset(battery); }
 
   public Context context() { return RuntimeEnvironment.getApplication(); }
 
@@ -62,7 +48,7 @@ public class TestPhone extends ExternalResource {
   /** One value of the battery, such as capacity, status, current_now, voltage_now or temp. */
   public void battery(String name, String value) { write(new File(battery, name), value); }
 
-  /** What the helper reports, in the folder events. Does not tell the app: call Events.arrived for that. */
+  /** What the helper reports, in the folder events. Does not tell the app: call EventWatcher.onEvent for that. */
   public void helper(String name, String value) { write(new File(new File(context().getFilesDir(), "events"), name), value); }
 
   /** A file the app itself writes, such as front, sound or blue-light. */

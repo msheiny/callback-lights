@@ -25,20 +25,20 @@ public class AddressBook extends ContentProvider {
   private boolean broken;
 
   /** Empty, and with the permission to read it. */
-  static AddressBook install() {
+  public static AddressBook install() {
     shadowOf((Application) RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.READ_CONTACTS);
     return Robolectric.setupContentProvider(AddressBook.class, ContactsContract.AUTHORITY);
   }
 
-  static void forbid() { shadowOf((Application) RuntimeEnvironment.getApplication()).denyPermissions(Manifest.permission.READ_CONTACTS); }
+  public static void forbid() { shadowOf((Application) RuntimeEnvironment.getApplication()).denyPermissions(Manifest.permission.READ_CONTACTS); }
 
   /** Every question from here on fails. */
-  void breakDown() { broken = true; }
+  public void breakDown() { broken = true; }
 
-  AddressBook add(String name, String number) { return add(name, null, number); }
+  public AddressBook add(String name, String number) { return add(name, null, number); }
 
   /** source: what the app this contact comes from calls them; null when it has nothing to say. */
-  AddressBook add(String name, String source, String number) {
+  public AddressBook add(String name, String source, String number) {
     long id = phones.size() + 1;
     Map<String, Object> phone = new HashMap<>(), raw = new HashMap<>();
     phone.put(Phone.RAW_CONTACT_ID, id); phone.put(Phone.DISPLAY_NAME_PRIMARY, name); phone.put(Phone.NUMBER, number);

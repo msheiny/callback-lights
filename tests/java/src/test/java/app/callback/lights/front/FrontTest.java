@@ -1,8 +1,11 @@
-package app.callback.lights;
+package app.callback.lights.front;
 
 import static org.junit.Assert.*;
 
 import android.content.SharedPreferences;
+import app.callback.lights.TestPhone;
+import app.callback.lights.rules.Rule;
+import app.callback.lights.rules.RuleStore;
 import java.io.File;
 import java.nio.file.Files;
 import java.util.Arrays;
@@ -24,22 +27,23 @@ public class FrontTest {
 
   // ---- the app's classes, in one place ----
 
-  private Front load() { return Front.load(phone.context()); }
-  private Front load(String... lines) { stored(lines); return load(); }
-  private boolean save(Front f) { return f.save(phone.context()); }
-  private void changed() { Front.changed(phone.context()); }
-  private boolean gaveUp(Front f) { return f.gaveUp(phone.context()); }
-  private boolean old(Front f) { return f.old(phone.context()); }
-  private static String parse(String json) throws JSONException { return Front.parseCities(json).stream().map(c -> String.join(" / ", c)).collect(Collectors.joining("\n")); }
-  private static String choices(Front f) { return "on=" + f.on + " plain=" + f.plain + " mine=" + f.mine + " hidden=" + f.hidden + " dark=" + f.dark; }
-  private static String words(Front f) { return "id=" + f.id + " apps=" + f.apps + " quiet=" + f.quiet + " place=" + f.place + " city=" + f.city; }
+  private FrontSettings load() { return FrontSettings.load(phone.context()); }
+  private FrontSettings load(String... lines) { stored(lines); return load(); }
+  private boolean save(FrontSettings f) { return f.save(phone.context()); }
+  private void changed() { FrontSettings.refresh(phone.context()); }
+  private FrontStatus status() { return new FrontStatus(phone.context()); }
+  private boolean gaveUp(FrontSettings f) { return status().isGivenUp(f); }
+  private boolean old(FrontSettings f) { return status().needsNewerSystem(f); }
+  private static String parse(String json) throws JSONException { return CitySearch.parse(json).stream().map(c -> c.place + " / " + c.name + " / " + c.country).collect(Collectors.joining("\n")); }
+  private static String choices(FrontSettings f) { return "on=" + f.on + " plain=" + f.signalHidden + " mine=" + f.myAppsOnly + " hidden=" + f.namesHidden + " dark=" + f.messagesDark; }
+  private static String words(FrontSettings f) { return "id=" + f.id + " apps=" + f.apps + " quiet=" + f.quietHours + " place=" + f.place + " city=" + f.city; }
   /** Countries are in quotes, as they may be empty. */
-  private static String places(Front f) { return f.places + " " + f.where.stream().map(w -> "'" + w + "'").collect(Collectors.joining(" ")); }
-  private static String weather(Front f) { return "place=" + f.place + " city=" + f.city; }
-  private static Front with(String place, String city, String... places) {
-    Front f = new Front();
+  private static String places(FrontSettings f) { return f.places + " " + f.countries.stream().map(w -> "'" + w + "'").collect(Collectors.joining(" ")); }
+  private static String weather(FrontSettings f) { return "place=" + f.place + " city=" + f.city; }
+  private static FrontSettings with(String place, String city, String... places) {
+    FrontSettings f = new FrontSettings();
     f.place = place; f.city = city;
-    for (String p : places) { f.places.add(p); f.where.add("in " + p.charAt(0)); }
+    for (String p : places) { f.places.add(p); f.countries.add("in " + p.charAt(0)); }
     return f;
   }
 
@@ -47,8 +51,8 @@ public class FrontTest {
   private String stored() throws Exception { return new String(Files.readAllBytes(phone.file("front").toPath()), "UTF-8"); }
   /** The line apps= after saving with only the apps that have lights. */
   private String mine() throws Exception {
-    Front f = new Front();
-    f.mine = true;
+    FrontSettings f = new FrontSettings();
+    f.myAppsOnly = true;
     assertTrue(save(f));
     return stored().split("\n")[3];
   }
@@ -57,14 +61,14 @@ public class FrontTest {
   // ---- loading and saving ----
 
   @Test public void startsWithTheseChoices() {
-    Front f = load();
+    FrontSettings f = load();
     assertEquals("on=false plain=false mine=false hidden=false dark=false", choices(f));
     assertEquals("id= apps=all quiet= place= city=", words(f));
     assertEquals("[] ", places(f));
   }
 
   @Test public void savesInThisOrder() throws Exception {
-    Front f = new Front();
+    FrontSettings f = new FrontSettings();
     f.on = true;
     long before = System.currentTimeMillis();
     assertTrue(save(f));
@@ -76,20 +80,20 @@ public class FrontTest {
 
   @Test public void savesTheOtherSideOfEachChoice() throws Exception {
     prefs().putBoolean("quiet", false).commit();
-    Front f = with(NIS, OSLO, NIS, OSLO);
-    f.plain = f.mine = f.hidden = f.dark = true;
-    f.where.add("left over");
+    FrontSettings f = with(NIS, OSLO, NIS, OSLO);
+    f.signalHidden = f.myAppsOnly = f.namesHidden = f.messagesDark = true;
+    f.countries.add("left over");
     assertTrue(save(f));
     assertEquals("id=" + f.id + "\nview=off\nsignal=hidden\napps=@missed @sms com.whatsapp\nnames=hidden\nmessage=dark\nquiet=\nplace=" + NIS + "\ncity=" + OSLO
       + "\nplaces=" + NIS + ";" + OSLO + "\nwhere=in N;in O\n", stored());
-    Front g = load();
+    FrontSettings g = load();
     assertEquals(choices(f), choices(g));
     assertEquals(words(f), words(g));
     assertEquals("[" + NIS + ", " + OSLO + "] 'in N' 'in O'", places(g));
   }
 
   @Test public void loadsAnyOrderAndSkipsWhatItDoesNotKnow() {
-    Front f = load("", "where=Serbia", "no equals sign", "=nothing", "new=1", "places=" + NIS, "message=dark", "signal=hidden", "names=hidden",
+    FrontSettings f = load("", "where=Serbia", "no equals sign", "=nothing", "new=1", "places=" + NIS, "message=dark", "signal=hidden", "names=hidden",
       "apps=", "view=on", "id=a=b", "quiet=1-2");
     assertEquals("on=true plain=true mine=true hidden=true dark=true", choices(f));
     assertEquals("id=a=b apps= quiet=1-2 place= city=", words(f));
@@ -97,7 +101,7 @@ public class FrontTest {
   }
 
   @Test public void wordsItDoesNotKnowAreTheUsualChoice() {
-    Front f = load("view=ON", "signal=x", "apps=all", "names=", "message=Dark ");
+    FrontSettings f = load("view=ON", "signal=x", "apps=all", "names=", "message=Dark ");
     assertEquals("on=false plain=false mine=false hidden=false dark=false", choices(f));
   }
 
@@ -117,19 +121,19 @@ public class FrontTest {
   @Test public void saysWhenItCouldNotSave() throws Exception {
     stored("id=1");
     assertTrue(phone.file("front.new").mkdir());
-    assertFalse(save(new Front()));
+    assertFalse(save(new FrontSettings()));
     assertEquals("the old choice stays", "id=1\n", stored());
 
     assertTrue(phone.file("front.new").delete());
     assertTrue(phone.file("front").delete());
     TestPhone.write(new File(phone.file("front"), "x"), "a folder in its place");
-    assertFalse(save(new Front()));
+    assertFalse(save(new FrontSettings()));
   }
 
   // ---- cities ----
 
   @Test public void turnsThroughTheCitiesAndOff() {
-    Front f = with("", "", NIS, OSLO);
+    FrontSettings f = with("", "", NIS, OSLO);
     f.turn(1); assertEquals("place=" + NIS + " city=" + NIS, weather(f));
     f.turn(1); assertEquals("place=" + OSLO + " city=" + OSLO, weather(f));
     f.turn(1); assertEquals("off, but the city stays", "place= city=" + OSLO, weather(f));
@@ -139,24 +143,24 @@ public class FrontTest {
   }
 
   @Test public void turnsWithFewOrStrangeCities() {
-    Front none = with("", "");
+    FrontSettings none = with("", "");
     none.turn(1); none.turn(-1);
     assertEquals("place= city=", weather(none));
-    Front gone = with("Gone|1|1", "Gone|1|1", NIS, OSLO);
+    FrontSettings gone = with("Gone|1|1", "Gone|1|1", NIS, OSLO);
     gone.turn(1); assertEquals("place=" + NIS + " city=" + NIS, weather(gone));
     gone = with("Gone|1|1", "Gone|1|1", NIS, OSLO);
     gone.turn(-1); assertEquals("place=" + OSLO + " city=" + OSLO, weather(gone));
   }
 
   @Test public void addsAndChooses() {
-    Front f = with("", "");
+    FrontSettings f = with("", "");
     f.add(NIS, "Serbia; Europe");
     f.add(OSLO, "Norway");
     assertEquals("[" + NIS + ", " + OSLO + "] 'Serbia, Europe' 'Norway'", places(f));
     assertEquals("place=" + OSLO + " city=" + OSLO, weather(f));
     f.add(NIS, "again");
     assertEquals("not twice", 2, f.places.size());
-    assertEquals("Serbia, Europe", f.where.get(0));
+    assertEquals("Serbia, Europe", f.countries.get(0));
     assertEquals("place=" + NIS + " city=" + NIS, weather(f));
     f.add("A|1|1", ""); f.add("B|1|1", "");
     assertEquals("the most is kept by the page, not here", 4, f.places.size());
@@ -164,17 +168,17 @@ public class FrontTest {
 
   /** The country is lost: an empty line where= loads as one empty country, so the new one comes second and is cut off. */
   @Test public void theFirstCityAfterAnySavedChoiceHasNoCountry() {
-    assertTrue(save(new Front()));
-    Front f = load();
+    assertTrue(save(new FrontSettings()));
+    FrontSettings f = load();
     assertEquals("[] ''", places(f));
     f.add(NIS, "Serbia");
-    assertEquals(Arrays.asList("", "Serbia"), f.where);
+    assertEquals(Arrays.asList("", "Serbia"), f.countries);
     assertTrue(save(f));
-    assertEquals(Arrays.asList(""), load().where);
+    assertEquals(Arrays.asList(""), load().countries);
   }
 
   @Test public void removesTheCityThatShows() {
-    Front f = with(OSLO, OSLO, NIS, OSLO, RENO);
+    FrontSettings f = with(OSLO, OSLO, NIS, OSLO, RENO);
     f.remove(1);
     assertEquals("[" + NIS + ", " + RENO + "] 'in N' 'in R'", places(f));
     assertEquals("the first one takes its place", "place=" + NIS + " city=" + NIS, weather(f));
@@ -186,7 +190,7 @@ public class FrontTest {
   }
 
   @Test public void removesAnotherCityOrWhileOff() {
-    Front f = with(OSLO, OSLO, NIS, OSLO);
+    FrontSettings f = with(OSLO, OSLO, NIS, OSLO);
     f.remove(0);
     assertEquals("place=" + OSLO + " city=" + OSLO, weather(f));
     f = with(OSLO, OSLO, NIS, OSLO, RENO);
@@ -198,15 +202,15 @@ public class FrontTest {
   }
 
   @Test public void nameOfAPlace() {
-    assertEquals("Niš", Front.name(NIS));
-    assertEquals("", Front.name(""));
-    assertThrows(StringIndexOutOfBoundsException.class, () -> Front.name("Niš"));
+    assertEquals("Niš", FrontSettings.nameOf(NIS));
+    assertEquals("", FrontSettings.nameOf(""));
+    assertThrows(StringIndexOutOfBoundsException.class, () -> FrontSettings.nameOf("Niš"));
   }
 
   // ---- what the helper says ----
 
   @Test public void givesUpOnlyOnThisChoice() {
-    Front f = load("id=5", "view=on");
+    FrontSettings f = load("id=5", "view=on");
     assertFalse("nothing said", gaveUp(f)); assertFalse(old(f));
     phone.helper("front", "on 5"); assertFalse(gaveUp(f)); assertFalse(old(f));
     phone.helper("front", "failed 5"); assertTrue(gaveUp(f)); assertFalse(old(f));
@@ -214,7 +218,7 @@ public class FrontTest {
     phone.helper("front", "failed 4"); assertFalse(gaveUp(f));
     phone.helper("front", "old 55"); assertFalse(gaveUp(f)); assertFalse(old(f));
     phone.helper("front", "failed"); assertFalse(gaveUp(f));
-    assertEquals("failed", Front.done(phone.context()));
+    assertEquals("failed", status().report());
   }
 
   // ---- only apps with lights on ----
@@ -246,7 +250,7 @@ public class FrontTest {
     savedAgain("id=1", "view=on", "apps=com.whatsapp", "quiet=23-7");
     assertEquals("@missed @sms com.whatsapp", load().apps);
     savedAgain("id=1", "view=on", "apps=all", "quiet=22-7");
-    assertEquals("23-7", load().quiet);
+    assertEquals("23-7", load().quietHours);
     assertEquals("all", load().apps);
   }
 
@@ -268,11 +272,11 @@ public class FrontTest {
     stored(lines);
     Rule red = new Rule();
     red.lamps = 1;
-    red.save(phone.context(), "org.a/7");
+    new RuleStore(phone.context()).save("org.a/7", red);
     assertEquals("@missed @sms com.whatsapp org.a", load().apps);
-    Rule.list(phone.context(), "@sms", false);
+    new RuleStore(phone.context()).setListed("@sms", false);
     assertEquals("@missed com.whatsapp org.a", load().apps);
-    Rule.removePerson(phone.context(), "org.a/7");
+    new RuleStore(phone.context()).removePerson("org.a/7");
     assertEquals("@missed com.whatsapp", load().apps);
   }
 
@@ -328,7 +332,7 @@ public class FrontTest {
 
   /** The build sends every request to a closed port. */
   @Test public void noInternetIsNotTheSameAsNoCities() {
-    List<String[]> l = Front.cities("Niš & co");
+    List<FoundCity> l = CitySearch.search("Niš & co");
     assertNull(l);
   }
 }
