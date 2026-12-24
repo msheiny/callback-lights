@@ -5,7 +5,7 @@ Release:    1
 Summary:    Calls, SMS and charging for the Lights app
 License:    MIT
 URL:        https://github.com/hozemigel/callback-lights
-# One small program in it is compiled (keys.c, for the front screen).
+# One small program in it is compiled (keys/, for the front screen and the keypad light).
 %define debug_package %{nil}
 %define __os_install_post %{nil}
 

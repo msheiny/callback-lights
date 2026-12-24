@@ -233,15 +233,50 @@ You need a JDK and the Android SDK with build-tools 36.0.0 and platform android-
 ./build.sh
 ```
 
-The result is `out/lights.apk`, signed with a throwaway test key unless you set `KEYSTORE` and `KEYSTORE_PASS`. Android won't install it over a release signed with another key.
+The result is `out/lights.apk`, signed with a throwaway test key unless you set `KEYSTORE` and `KEYSTORE_PASS`. Android won't install it over a release signed with another key. `build.sh` does all of it alone: Gradle is for the [tests](#tests) only.
 
-`helper/build.sh` makes `out/lights-helper.rpm`, with `out/lights.apk` inside, so build the app first. It needs Docker or Podman (rootless works), and compiles the one small program in it (`helper/keys.c`) there too. The front screen is in `helper/front/`; `node dev/front-preview.js` makes the small pictures of it for the app.
+`helper/build.sh` makes `out/lights-helper.rpm`, with `out/lights.apk` inside, so build the app first. It needs Docker or Podman (rootless works), and compiles the one small program in it (`helper/keys/`) there too. The front screen is in `helper/front/`; `node dev/front-preview.js` makes the small pictures of it for the app.
 
 `PHONE=<ip> dev/install.sh` installs the app and the helper over SSH. It needs root login by key.
 
 The lights are driven by writing `0x<light> 0x<brightness>` to `/sys/class/leds/aw91xxx_led/dim`, with light 0 red to 4 blue.
 
 The website is `docs/`. After a change to the changelog, the front screen's drawing code or the font: `node dev/site.js`.
+
+## Code
+
+The app is in `src/`, in Java. `Main` is its one screen and `Listener` gets the notifications. The rest is in packages under `app.callback.lights`:
+
+| Package | What is in it |
+|---|---|
+| `rules` | the lights of each app and person, and quiet hours |
+| `player` | decides what the five lights show, and drives them |
+| `people` | contacts, and the chats that wrote lately |
+| `helper` | the files the app and the helper talk through, battery and tweaks |
+| `front` | the front screen's settings, cities and weather |
+| `updates` | looks for a new version |
+| `ui` | drawing, keys and going from page to page |
+| `ui.pages` | one class for each page |
+
+The helper is in `helper/`: `callback-lights` is the shell script, `front/` the front screen in QML, and `keys/` the small program in C. Its `main.c` starts one of three parts: `volume_keys.c` for the volume keys, `bell.c` to tell the script that the app has saved something, and `keypad_light.c` for the keypad light.
+
+## Tests
+
+For the app you need JDK 21, Gradle 9.9.3 and the Android SDK with build-tools 36.0.0 and platform android-36, with `ANDROID_HOME` set to its folder:
+
+```
+gradle -p tests/java test
+```
+
+For the helper, the front screen and the website you need Node 24, gcc and dash, on Linux:
+
+```
+node --test 'tests/*/*.test.js'
+```
+
+The helper's script is tested under dash and bash. A shell that is not installed is skipped.
+
+GitHub Actions runs both on every pull request and on every push to `main`. It also checks the shell scripts with ShellCheck, and builds `lights.apk` and `lights-helper.rpm`, which can be downloaded from the run for 14 days.
 
 ## Changelog
 
