@@ -4,7 +4,7 @@
 // it cannot make safe.
 const fs = require('fs'), os = require('os'), path = require('path');
 const { spawn } = require('child_process');
-const { describe } = require('node:test');
+const { describe, test } = require('node:test');
 
 const SCRIPT = path.join(__dirname, '../../helper/callback-lights');
 const LIMIT = 10000; // ms for one run of the script
@@ -72,9 +72,12 @@ function which(name) {
   }
 }
 
-/** The same tests under each shell. One that is not installed shows as skipped. */
+/** The same tests under each shell. In place of those for a shell that is not installed one test is skipped. */
 function eachShell(name, tests) {
-  for (const shell of shells) describe(`${name} (${shell})`, { skip: which(shell) ? false : shell + ' is not installed' }, () => tests(shell));
+  for (const shell of shells) {
+    if (which(shell)) describe(`${name} (${shell})`, () => tests(shell));
+    else test(`${name} (${shell})`, { skip: true });
+  }
 }
 
 // One stub for all names. It writes the call down, then looks for an answer in rules.sh.
@@ -200,4 +203,4 @@ class Phone {
   log(name) { return this.short(this.read(name) || '').split('\n').slice(0, -1); }
 }
 
-module.exports = { Phone, rewrite, functions, eachShell, which, SCRIPT, STUBS };
+module.exports = { Phone, rewrite, functions, eachShell, which, shells, SCRIPT, STUBS };

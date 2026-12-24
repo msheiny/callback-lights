@@ -1,8 +1,14 @@
 // The harness itself: what it refuses, and that nothing stays behind.
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs');
-const { Phone, rewrite, functions, eachShell, SCRIPT } = require('./harness.js');
+const { Phone, rewrite, functions, eachShell, which, shells, SCRIPT } = require('./harness.js');
 
 const source = fs.readFileSync(SCRIPT, 'utf8');
+
+// The other files only skip their tests for a missing shell. The reason stands here, once.
+for (const shell of shells) {
+  const missing = `${shell} is not installed: nothing in tests/helper ran under it`;
+  test(`${shell} is there to run the script`, { skip: which(shell) ? false : missing }, () => {});
+}
 
 test('the script is accepted, with every system path moved', () => {
   const code = rewrite(source, '/T');
