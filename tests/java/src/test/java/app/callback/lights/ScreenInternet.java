@@ -37,7 +37,10 @@ final class ScreenInternet {
     System.getProperties().put(ANSWERS, answers);
   }
 
-  void stop() { release(); System.getProperties().remove(ANSWERS); }
+  void stop() {
+    release();
+    System.getProperties().remove(ANSWERS);
+  }
 
   /** Requests get no answer until release. */
   void hold() { held = new CountDownLatch(1); }
@@ -65,14 +68,23 @@ final class ScreenInternet {
 
     @Override public void connect() throws IOException {
       if (connected) return;
-      asked.add(getRequestMethod() + " " + url + (getRequestProperty("User-Agent") == null ? "" : " as " + getRequestProperty("User-Agent")) + (getInstanceFollowRedirects() ? "" : ", not followed"));
+      asked.add(getRequestMethod() + " " + url
+        + (getRequestProperty("User-Agent") == null ? "" : " as " + getRequestProperty("User-Agent"))
+        + (getInstanceFollowRedirects() ? "" : ", not followed"));
       connected = true;
-      try { if (!held.await(20, TimeUnit.SECONDS)) throw new IOException("never released"); }
-      catch (InterruptedException e) { throw new IOException(e); }
+      try {
+        if (!held.await(20, TimeUnit.SECONDS)) throw new IOException("never released");
+      } catch (InterruptedException e) {
+        throw new IOException(e);
+      }
     }
 
     @Override public String getHeaderField(String name) {
-      try { connect(); } catch (IOException e) { return null; }
+      try {
+        connect();
+      } catch (IOException e) {
+        return null;
+      }
       return name.equals("Location") ? redirect : null;
     }
 
@@ -82,7 +94,7 @@ final class ScreenInternet {
       return new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8));
     }
 
-    @Override public void disconnect() { }
+    @Override public void disconnect() {}
     @Override public boolean usingProxy() { return false; }
   }
 }

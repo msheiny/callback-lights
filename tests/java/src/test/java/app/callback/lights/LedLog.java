@@ -25,7 +25,9 @@ public class LedLog implements AutoCloseable {
       byte[] b = new byte[in.available()];
       if (b.length > 0) pipe.readFully(b);
       return new String(b, StandardCharsets.US_ASCII);
-    } catch (IOException e) { throw new AssertionError(e); }
+    } catch (IOException e) {
+      throw new AssertionError(e);
+    }
   }
 
   /** The same in short: "0=ff 3=00" is light 0 to full, then light 3 off. */

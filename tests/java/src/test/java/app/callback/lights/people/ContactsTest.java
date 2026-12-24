@@ -84,7 +84,8 @@ public class ContactsTest {
   }
 
   @Test public void listsEachNameOnceInOrder() {
-    AddressBook.install().add("Zoe", "1").add("ćira", "2").add("Bea", "3").add(" Bea ", "4").add("anna", "5").add("Dan", null).add(null, "6").add("  ", "7").add("Čeda", "8");
+    AddressBook.install().add("Zoe", "1").add("ćira", "2").add("Bea", "3").add(" Bea ", "4").add("anna", "5")
+      .add("Dan", null).add(null, "6").add("  ", "7").add("Čeda", "8");
     assertEquals("anna, Bea, Čeda, ćira, Dan, Zoe", names());
   }
 
@@ -112,8 +113,10 @@ public class ContactsTest {
   // ---- the rule of whoever calls ----
 
   @Test public void findsTheRuleByNumber() {
-    AddressBook.install().add("Ann", "060 123 4567").add("Work", "060 123 4567").add("Bea", "060 765 4321").add("Dan", null);
-    person("@call/Work", "Work"); person("@sms/Bea", "Bea");
+    AddressBook.install().add("Ann", "060 123 4567").add("Work", "060 123 4567").add("Bea", "060 765 4321")
+      .add("Dan", null);
+    person("@call/Work", "Work");
+    person("@sms/Bea", "Bea");
     assertEquals("any name with this number", "@call/Work", rule("@call", "+381601234567"));
     assertNull("no rule for calls", rule("@call", "0607654321"));
     assertEquals("@sms/Bea", rule("@sms", "0607654321"));
@@ -125,7 +128,8 @@ public class ContactsTest {
 
   @Test public void theFirstNameGoesFirst() {
     AddressBook.install().add("Work", "0601234567").add("Ann", "0601234567");
-    person("@call/Work", "Work"); person("@call/Ann", "Ann");
+    person("@call/Work", "Work");
+    person("@call/Ann", "Ann");
     assertEquals("@call/Ann", rule("@call", "0601234567"));
   }
 
@@ -142,8 +146,10 @@ public class ContactsTest {
   }
 
   @Test public void findsTheNameInTheMessenger() {
-    AddressBook.install().add("Mum", " annie ", "0601234567").add("Bea", "Bea", "0607654321").add("Dan", "annie", null);
-    person("a/Mum", "Mum"); person("a/x", "Bea");
+    AddressBook.install().add("Mum", " annie ", "0601234567").add("Bea", "Bea", "0607654321").add("Dan", "annie",
+      null);
+    person("a/Mum", "Mum");
+    person("a/x", "Bea");
     assertEquals("the messenger's name for her", "a/Mum", linked("a", "annie"));
     assertEquals("a/x", linked("a", "Bea"));
   }
@@ -156,7 +162,8 @@ public class ContactsTest {
 
   @Test public void someoneWithoutANumberIsNotLinked() {
     AddressBook.install().add("Ann", null).add("Bea", "private");
-    person("a/Ann", "Ann"); person("a/Bea", "Bea");
+    person("a/Ann", "Ann");
+    person("a/Bea", "Bea");
     assertNull(linked("a", "Ann"));
     assertNull(linked("a", "Bea"));
   }

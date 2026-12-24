@@ -19,7 +19,10 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLog;
 
-/** What plays is written as "key lamps". Everyone's rule for calls lights 31, missed calls 1, SMS 16, charging 1, full 8, low 2. */
+/**
+ * What plays is written as "key lamps". Everyone's rule for calls lights 31, missed calls 1, SMS 16, charging 1,
+ * full 8, low 2.
+ */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = {26, 34})
 public class EventsTest {
@@ -35,15 +38,27 @@ public class EventsTest {
   private HelperEvents events() { return HelperEvents.get(phone.context()); }
   private HelperFiles files() { return new HelperFiles(phone.context()); }
   private void start() { events().start(); }
-  private void arrived(String name) { new EventWatcher(files(), events()::handle).onEvent(FileObserver.MOVED_TO, name); }
+
+  private void arrived(String name) {
+    new EventWatcher(files(), events()::handle).onEvent(FileObserver.MOVED_TO, name);
+  }
+
   /** The helper puts this file in the folder, and the app is told. */
-  private void event(String name, String value) { phone.helper(name, value); arrived(name); }
+  private void event(String name, String value) {
+    phone.helper(name, value);
+    arrived(name);
+  }
+
   private void inTheFolder(String name) { events().watcher.onEvent(FileObserver.MOVED_TO, name); }
+
   private String playing() {
     shadowOf(Looper.getMainLooper()).idle();
     return PlayerAccess.playing(phone.context());
   }
-  private void person(String key, String name, String rule) { prefs().putString("n:" + key, name).putString("r:" + key, rule).commit(); }
+
+  private void person(String key, String name, String rule) {
+    prefs().putString("n:" + key, name).putString("r:" + key, rule).commit();
+  }
 
   private SharedPreferences.Editor prefs() { return phone.context().getSharedPreferences("lights", 0).edit(); }
   private File inbox(String name) { return new File(new File(phone.context().getFilesDir(), "events"), name); }
@@ -60,9 +75,13 @@ public class EventsTest {
   @Test public void readsTheFirstLine() {
     File f = phone.file("x");
     assertEquals("", HelperFiles.firstLine(f));
-    TestPhone.write(f, " a b \nc"); assertEquals("a b", HelperFiles.firstLine(f));
-    TestPhone.write(f, ""); assertEquals("", HelperFiles.firstLine(f));
-    assertTrue(f.delete()); assertTrue(f.mkdir()); assertEquals("", HelperFiles.firstLine(f));
+    TestPhone.write(f, " a b \nc");
+    assertEquals("a b", HelperFiles.firstLine(f));
+    TestPhone.write(f, "");
+    assertEquals("", HelperFiles.firstLine(f));
+    assertTrue(f.delete());
+    assertTrue(f.mkdir());
+    assertEquals("", HelperFiles.firstLine(f));
   }
 
   @Test public void startClearsNumbersLeftBehind() {
@@ -105,14 +124,18 @@ public class EventsTest {
 
   @Test public void numbersAreNotLogged() {
     ShadowLog.clear();
-    event("caller", "+381 60"); event("sender", "+381 61"); event("sms", "7");
+    event("caller", "+381 60");
+    event("sender", "+381 61");
+    event("sms", "7");
     StringBuilder s = new StringBuilder();
-    for (ShadowLog.LogItem i : ShadowLog.getLogsForTag("Lights")) if (i.msg.startsWith("event")) s.append(i.msg).append('\n');
+    for (ShadowLog.LogItem i : ShadowLog.getLogsForTag("Lights"))
+      if (i.msg.startsWith("event")) s.append(i.msg).append('\n');
     assertEquals("event caller\nevent sender\nevent sms 7\n", s.toString());
   }
 
   @Test public void otherFilesPlayNothing() {
-    for (String n : new String[]{"helper", "wifi", "blue", "sound", "route", "bluetooth", "battery-stats", "front", "keypad-light", "keypad-switch", "unknown"}) {
+    for (String n : new String[]{"helper", "wifi", "blue", "sound", "route", "bluetooth", "battery-stats", "front",
+      "keypad-light", "keypad-switch", "unknown"}) {
       event(n, "on");
       assertEquals(n, "", playing());
     }
@@ -123,7 +146,8 @@ public class EventsTest {
   @Test public void lightsWhileRinging() {
     event("call", "ringing");
     assertEquals("@call 31", playing());
-    pass(3600_000); assertEquals("@call 31", playing());
+    pass(3600_000);
+    assertEquals("@call 31", playing());
     event("call", "active");
     assertEquals("", playing());
     event("call", "none");
@@ -148,12 +172,16 @@ public class EventsTest {
     phone.helper("missed", "on");
     event("call", "none");
     assertEquals("did not ring", "", playing());
-    event("call", "ringing"); event("call", "active"); event("call", "none");
+    event("call", "ringing");
+    event("call", "active");
+    event("call", "none");
     assertEquals("was answered", "", playing());
-    event("call", "ringing"); event("call", "none");
+    event("call", "ringing");
+    event("call", "none");
     assertEquals("@missed 1", playing());
     phone.helper("missed", "off");
-    event("call", "ringing"); event("call", "none");
+    event("call", "ringing");
+    event("call", "none");
     assertEquals("", playing());
   }
 
@@ -172,9 +200,11 @@ public class EventsTest {
     assertEquals("", playing());
     event("call", "ringing");
     assertEquals("@call 2", playing());
-    event("missed", "on"); event("call", "none");
+    event("missed", "on");
+    event("call", "none");
     assertEquals("@missed 4", playing());
-    event("caller", "060 765 4321"); event("call", "ringing");
+    event("caller", "060 765 4321");
+    event("call", "ringing");
     assertEquals("@call 31", playing());
   }
 
@@ -214,8 +244,10 @@ public class EventsTest {
   @Test public void sms() {
     event("sms", "1");
     assertEquals("@sms 16", playing());
-    pass(14999); assertEquals("@sms 16", playing());
-    pass(1); assertEquals("", playing());
+    pass(14999);
+    assertEquals("@sms 16", playing());
+    pass(1);
+    assertEquals("", playing());
   }
 
   @Test public void aSenderWithLightsOfTheirOwn() {
@@ -232,28 +264,40 @@ public class EventsTest {
   @Test public void unlockingReadsTheSms() {
     prefs().putString("r:@sms", "16,0,4,1,1,1").commit();
     event("sms", "1");
-    event("lock", "locked"); assertEquals("@sms 16", playing());
-    event("lock", "unlocked"); assertEquals("", playing());
+    event("lock", "locked");
+    assertEquals("@sms 16", playing());
+    event("lock", "unlocked");
+    assertEquals("", playing());
     prefs().putString("r:@sms", "16,0,2,1,1,1").commit();
     event("sms", "1");
-    event("lock", "unlocked"); assertEquals("one that lasts some seconds plays on", "@sms 16", playing());
+    event("lock", "unlocked");
+    assertEquals("one that lasts some seconds plays on", "@sms 16", playing());
     event("missed", "on");
-    event("lock", "unlocked"); assertEquals("missed calls stay", "@missed 1", playing());
+    event("lock", "unlocked");
+    assertEquals("missed calls stay", "@missed 1", playing());
   }
 
   @Test public void whatIsOffTheListDoesNotPlay() {
     ann();
     SharedPreferences.Editor e = prefs();
-    for (String k : new String[]{"@call", "@missed", "@sms", "@low", "@charge", "@full"}) e.putBoolean("l:" + k, false);
+    for (String k : new String[]{"@call", "@missed", "@sms", "@low", "@charge", "@full"})
+      e.putBoolean("l:" + k, false);
     e.commit();
     event("caller", "060 123 4567");
-    event("call", "ringing"); assertEquals("", playing());
-    event("missed", "on"); assertEquals("", playing());
-    event("sms", "1"); assertEquals("", playing());
-    event("sender", "060 123 4567"); assertEquals("", playing());
-    event("battery", "low"); assertEquals("", playing());
-    event("charger", "on"); assertEquals("", playing());
-    event("battery", "full"); assertEquals("", playing());
+    event("call", "ringing");
+    assertEquals("", playing());
+    event("missed", "on");
+    assertEquals("", playing());
+    event("sms", "1");
+    assertEquals("", playing());
+    event("sender", "060 123 4567");
+    assertEquals("", playing());
+    event("battery", "low");
+    assertEquals("", playing());
+    event("charger", "on");
+    assertEquals("", playing());
+    event("battery", "full");
+    assertEquals("", playing());
   }
 
   // ---- battery ----
@@ -271,7 +315,10 @@ public class EventsTest {
   @Test public void startsWithoutACapacity() { assertEquals(CHARGING, startWith("Charging", null)); }
   @Test public void startsOffTheCable() { assertEquals("", startWith("Discharging", "100")); }
   /** The cable is in, but the phone does not charge. */
-  @Test public void startsWhileNotCharging() { assertEquals("", startWith("Not charging", "100")); }
+  @Test public void startsWhileNotCharging() {
+    assertEquals("", startWith("Not charging", "100"));
+  }
+
   @Test public void startsWithoutABattery() { assertEquals("", startWith(null, null)); }
 
   @Test public void startingDoesNotAnnounceTheCharger() {
@@ -282,33 +329,49 @@ public class EventsTest {
   }
 
   @Test public void chargesUntilUnplugged() {
-    event("charger", "on"); assertEquals(CHARGING, playing());
-    event("battery", "ok"); assertEquals(CHARGING, playing());
-    event("battery", "full"); assertEquals(FULL, playing());
-    event("battery", "ok"); assertEquals("stays full at 99 %", FULL, playing());
-    event("charger", "on"); assertEquals(FULL, playing());
-    event("charger", "off"); assertEquals("", playing());
-    event("charger", "on"); assertEquals(CHARGING, playing());
+    event("charger", "on");
+    assertEquals(CHARGING, playing());
+    event("battery", "ok");
+    assertEquals(CHARGING, playing());
+    event("battery", "full");
+    assertEquals(FULL, playing());
+    event("battery", "ok");
+    assertEquals("stays full at 99 %", FULL, playing());
+    event("charger", "on");
+    assertEquals(FULL, playing());
+    event("charger", "off");
+    assertEquals("", playing());
+    event("charger", "on");
+    assertEquals(CHARGING, playing());
   }
 
   @Test public void fullMeansNothingOffTheCable() {
-    event("battery", "full"); assertEquals("", playing());
-    event("charger", "on"); assertEquals(CHARGING, playing());
+    event("battery", "full");
+    assertEquals("", playing());
+    event("charger", "on");
+    assertEquals(CHARGING, playing());
   }
 
   @Test public void aRuleForSomeSecondsPlaysOncePerChange() {
     prefs().putString("r:@charge", "4,0,0,1,1,1").putString("r:@full", "16,0,0,1,1,1").commit();
-    event("charger", "on"); assertEquals("@charge 4", playing());
-    pass(5000); assertEquals("", playing());
-    event("charger", "on"); assertEquals("", playing());
-    event("battery", "full"); assertEquals("@full 16", playing());
-    event("charger", "off"); assertEquals("", playing());
+    event("charger", "on");
+    assertEquals("@charge 4", playing());
+    pass(5000);
+    assertEquals("", playing());
+    event("charger", "on");
+    assertEquals("", playing());
+    event("battery", "full");
+    assertEquals("@full 16", playing());
+    event("charger", "off");
+    assertEquals("", playing());
   }
 
   @Test public void chargingWithItsLightsOff() {
     prefs().putString("r:@charge", "1,0,4,1,1,0").commit();
-    event("charger", "on"); assertEquals("", playing());
-    event("battery", "full"); assertEquals(FULL, playing());
+    event("charger", "on");
+    assertEquals("", playing());
+    event("battery", "full");
+    assertEquals(FULL, playing());
   }
 
   @Test public void aChangedRuleShowsAtOnce() {
@@ -322,19 +385,28 @@ public class EventsTest {
   }
 
   @Test public void lowBattery() {
-    event("battery", "low"); assertEquals("@low 2", playing());
-    pass(15000); assertEquals("", playing());
-    event("battery", "empty"); assertEquals("@low 2", playing());
-    event("battery", "ok"); assertEquals("plays on", "@low 2", playing());
-    event("charger", "on"); assertEquals("the charger ends it", CHARGING, playing());
-    event("battery", "low"); assertEquals("not on the cable", CHARGING, playing());
+    event("battery", "low");
+    assertEquals("@low 2", playing());
+    pass(15000);
+    assertEquals("", playing());
+    event("battery", "empty");
+    assertEquals("@low 2", playing());
+    event("battery", "ok");
+    assertEquals("plays on", "@low 2", playing());
+    event("charger", "on");
+    assertEquals("the charger ends it", CHARGING, playing());
+    event("battery", "low");
+    assertEquals("not on the cable", CHARGING, playing());
     event("charger", "off");
-    event("battery", "LOW"); assertEquals("", playing());
+    event("battery", "LOW");
+    assertEquals("", playing());
   }
 
   @Test public void chargingComesBackAfterAnSms() {
-    event("charger", "on"); event("sms", "1");
+    event("charger", "on");
+    event("sms", "1");
     assertEquals("@sms 16", playing());
-    pass(15000); assertEquals(CHARGING, playing());
+    pass(15000);
+    assertEquals(CHARGING, playing());
   }
 }

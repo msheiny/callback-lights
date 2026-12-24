@@ -10,5 +10,7 @@ public final class UpdatesAccess {
   public static boolean isChecking(Updates updates) { return updates.checking; }
 
   /** As if a check began at this moment. */
-  public static void startCheck(Updates updates) { updates.checkStart = SystemClock.uptimeMillis(); }
+  public static void startCheck(Updates updates) {
+    updates.checkStart = SystemClock.uptimeMillis();
+  }
 }

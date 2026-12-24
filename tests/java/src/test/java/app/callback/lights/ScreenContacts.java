@@ -21,9 +21,11 @@ public class ScreenContacts extends ContentProvider {
 
   @Override public Cursor query(Uri uri, String[] columns, String where, String[] args, String order) {
     MatrixCursor q = new MatrixCursor(columns);
-    if (uri.equals(Phone.CONTENT_URI)) for (String[] p : people) {
+    if (!uri.equals(Phone.CONTENT_URI)) return q;
+    for (String[] p : people) {
       MatrixCursor.RowBuilder row = q.newRow();
-      for (String c : columns) row.add(c.equals(Phone.NUMBER) ? p[1] : c.equals(Phone.DISPLAY_NAME_PRIMARY) ? p[0] : null);
+      for (String c : columns)
+        row.add(c.equals(Phone.NUMBER) ? p[1] : c.equals(Phone.DISPLAY_NAME_PRIMARY) ? p[0] : null);
     }
     return q;
   }
@@ -32,5 +34,8 @@ public class ScreenContacts extends ContentProvider {
   @Override public String getType(Uri uri) { return null; }
   @Override public Uri insert(Uri uri, ContentValues v) { throw new UnsupportedOperationException(); }
   @Override public int delete(Uri uri, String where, String[] args) { throw new UnsupportedOperationException(); }
-  @Override public int update(Uri uri, ContentValues v, String where, String[] args) { throw new UnsupportedOperationException(); }
+
+  @Override public int update(Uri uri, ContentValues v, String where, String[] args) {
+    throw new UnsupportedOperationException();
+  }
 }

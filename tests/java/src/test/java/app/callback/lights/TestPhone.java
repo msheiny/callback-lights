@@ -42,22 +42,35 @@ public class TestPhone extends ExternalResource {
 
   public Context context() { return RuntimeEnvironment.getApplication(); }
 
-  /** Stands in for the LED driver. Every write replaces the one before; delete it and make a folder there to let writes fail. */
-  public File led() { return led; }
+  /**
+   * Stands in for the LED driver. Every write replaces the one before; delete it and make a folder there to let
+   * writes fail.
+   */
+  public File led() {
+    return led;
+  }
 
   /** One value of the battery, such as capacity, status, current_now, voltage_now or temp. */
-  public void battery(String name, String value) { write(new File(battery, name), value); }
+  public void battery(String name, String value) {
+    write(new File(battery, name), value);
+  }
 
   /** What the helper reports, in the folder events. Does not tell the app: call EventWatcher.onEvent for that. */
-  public void helper(String name, String value) { write(new File(new File(context().getFilesDir(), "events"), name), value); }
+  public void helper(String name, String value) {
+    write(new File(new File(context().getFilesDir(), "events"), name), value);
+  }
 
   /** A file the app itself writes, such as front, sound or blue-light. */
-  public File file(String name) { return new File(context().getFilesDir(), name); }
+  public File file(String name) {
+    return new File(context().getFilesDir(), name);
+  }
 
   public static void write(File f, String text) {
     try {
       f.getParentFile().mkdirs();
       Files.write(f.toPath(), (text + "\n").getBytes(StandardCharsets.UTF_8));
-    } catch (IOException e) { throw new AssertionError(e); }
+    } catch (IOException e) {
+      throw new AssertionError(e);
+    }
   }
 }

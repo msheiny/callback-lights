@@ -35,7 +35,9 @@ public class TestPhoneTest {
     assertTrue(HelperAccess.isPluggedIn(phone.context()));
     RecentChatsAccess.chats.put("a/b", "B");
     Rule red = new Rule();
-    red.lamps = 1; red.mode = 0; red.level = 2;
+    red.lamps = 1;
+    red.mode = 0;
+    red.level = 2;
     Player.get(phone.context()).play(red, "test");
     shadowOf(Looper.getMainLooper()).idle();
     assertEquals("test", PlayerAccess.key(phone.context()));

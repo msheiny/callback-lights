@@ -28,27 +28,56 @@ public class FrontTest {
   // ---- the app's classes, in one place ----
 
   private FrontSettings load() { return FrontSettings.load(phone.context()); }
-  private FrontSettings load(String... lines) { stored(lines); return load(); }
+
+  private FrontSettings load(String... lines) {
+    stored(lines);
+    return load();
+  }
+
   private boolean save(FrontSettings f) { return f.save(phone.context()); }
   private void changed() { FrontSettings.refresh(phone.context()); }
   private FrontStatus status() { return new FrontStatus(phone.context()); }
   private boolean gaveUp(FrontSettings f) { return status().isGivenUp(f); }
   private boolean old(FrontSettings f) { return status().needsNewerSystem(f); }
-  private static String parse(String json) throws JSONException { return CitySearch.parse(json).stream().map(c -> c.place + " / " + c.name + " / " + c.country).collect(Collectors.joining("\n")); }
-  private static String choices(FrontSettings f) { return "on=" + f.on + " plain=" + f.signalHidden + " mine=" + f.myAppsOnly + " hidden=" + f.namesHidden + " dark=" + f.messagesDark; }
-  private static String words(FrontSettings f) { return "id=" + f.id + " apps=" + f.apps + " quiet=" + f.quietHours + " place=" + f.place + " city=" + f.city; }
+
+  private static String parse(String json) throws JSONException {
+    return CitySearch.parse(json).stream().map(c -> c.place + " / " + c.name + " / " + c.country)
+      .collect(Collectors.joining("\n"));
+  }
+
+  private static String choices(FrontSettings f) {
+    return "on=" + f.on + " plain=" + f.signalHidden + " mine=" + f.myAppsOnly + " hidden=" + f.namesHidden
+      + " dark=" + f.messagesDark;
+  }
+
+  private static String words(FrontSettings f) {
+    return "id=" + f.id + " apps=" + f.apps + " quiet=" + f.quietHours + " place=" + f.place + " city=" + f.city;
+  }
+
   /** Countries are in quotes, as they may be empty. */
-  private static String places(FrontSettings f) { return f.places + " " + f.countries.stream().map(w -> "'" + w + "'").collect(Collectors.joining(" ")); }
+  private static String places(FrontSettings f) {
+    return f.places + " " + f.countries.stream().map(w -> "'" + w + "'").collect(Collectors.joining(" "));
+  }
+
   private static String weather(FrontSettings f) { return "place=" + f.place + " city=" + f.city; }
+
   private static FrontSettings with(String place, String city, String... places) {
     FrontSettings f = new FrontSettings();
-    f.place = place; f.city = city;
-    for (String p : places) { f.places.add(p); f.countries.add("in " + p.charAt(0)); }
+    f.place = place;
+    f.city = city;
+    for (String p : places) {
+      f.places.add(p);
+      f.countries.add("in " + p.charAt(0));
+    }
     return f;
   }
 
   private void stored(String... lines) { TestPhone.write(phone.file("front"), String.join("\n", lines)); }
-  private String stored() throws Exception { return new String(Files.readAllBytes(phone.file("front").toPath()), "UTF-8"); }
+
+  private String stored() throws Exception {
+    return new String(Files.readAllBytes(phone.file("front").toPath()), "UTF-8");
+  }
+
   /** The line apps= after saving with only the apps that have lights. */
   private String mine() throws Exception {
     FrontSettings f = new FrontSettings();
@@ -56,6 +85,7 @@ public class FrontTest {
     assertTrue(save(f));
     return stored().split("\n")[3];
   }
+
   private SharedPreferences.Editor prefs() { return phone.context().getSharedPreferences("lights", 0).edit(); }
 
   // ---- loading and saving ----
@@ -74,7 +104,9 @@ public class FrontTest {
     assertTrue(save(f));
     long id = Long.parseLong(f.id);
     assertTrue(id >= before && id <= System.currentTimeMillis());
-    assertEquals("id=" + id + "\nview=on\nsignal=shown\napps=all\nnames=shown\nmessage=lights\nquiet=23-7\nplace=\ncity=\nplaces=\nwhere=\n", stored());
+    assertEquals("id=" + id
+      + "\nview=on\nsignal=shown\napps=all\nnames=shown\nmessage=lights\nquiet=23-7\nplace=\ncity=\nplaces=\nwhere=\n",
+      stored());
     assertFalse(phone.file("front.new").exists());
   }
 
@@ -84,8 +116,9 @@ public class FrontTest {
     f.signalHidden = f.myAppsOnly = f.namesHidden = f.messagesDark = true;
     f.countries.add("left over");
     assertTrue(save(f));
-    assertEquals("id=" + f.id + "\nview=off\nsignal=hidden\napps=@missed @sms com.whatsapp\nnames=hidden\nmessage=dark\nquiet=\nplace=" + NIS + "\ncity=" + OSLO
-      + "\nplaces=" + NIS + ";" + OSLO + "\nwhere=in N;in O\n", stored());
+    assertEquals("id=" + f.id
+      + "\nview=off\nsignal=hidden\napps=@missed @sms com.whatsapp\nnames=hidden\nmessage=dark\nquiet=\nplace="
+      + NIS + "\ncity=" + OSLO + "\nplaces=" + NIS + ";" + OSLO + "\nwhere=in N;in O\n", stored());
     FrontSettings g = load();
     assertEquals(choices(f), choices(g));
     assertEquals(words(f), words(g));
@@ -93,8 +126,8 @@ public class FrontTest {
   }
 
   @Test public void loadsAnyOrderAndSkipsWhatItDoesNotKnow() {
-    FrontSettings f = load("", "where=Serbia", "no equals sign", "=nothing", "new=1", "places=" + NIS, "message=dark", "signal=hidden", "names=hidden",
-      "apps=", "view=on", "id=a=b", "quiet=1-2");
+    FrontSettings f = load("", "where=Serbia", "no equals sign", "=nothing", "new=1", "places=" + NIS,
+      "message=dark", "signal=hidden", "names=hidden", "apps=", "view=on", "id=a=b", "quiet=1-2");
     assertEquals("on=true plain=true mine=true hidden=true dark=true", choices(f));
     assertEquals("id=a=b apps= quiet=1-2 place= city=", words(f));
     assertEquals("[" + NIS + "] 'Serbia'", places(f));
@@ -106,10 +139,13 @@ public class FrontTest {
   }
 
   @Test public void everyPlaceHasACountryEvenIfEmpty() {
-    assertEquals("[" + NIS + ", " + OSLO + "] 'Serbia' ''", places(load("places=" + NIS + ";" + OSLO, "where=Serbia")));
-    assertEquals("[" + NIS + ", " + OSLO + "] '' 'Norway'", places(load("places=" + NIS + ";" + OSLO, "where=;Norway")));
+    assertEquals("[" + NIS + ", " + OSLO + "] 'Serbia' ''",
+      places(load("places=" + NIS + ";" + OSLO, "where=Serbia")));
+    assertEquals("[" + NIS + ", " + OSLO + "] '' 'Norway'",
+      places(load("places=" + NIS + ";" + OSLO, "where=;Norway")));
     assertEquals("[" + NIS + "] ''", places(load("places=" + NIS)));
-    assertEquals("more countries than places stay until saved", "[" + NIS + "] 'a' 'b' ''", places(load("places=" + NIS, "where=a;b;")));
+    assertEquals("more countries than places stay until saved", "[" + NIS + "] 'a' 'b' ''",
+      places(load("places=" + NIS, "where=a;b;")));
   }
 
   @Test public void oneCityFromBeforeThereWerePlaces() {
@@ -134,22 +170,31 @@ public class FrontTest {
 
   @Test public void turnsThroughTheCitiesAndOff() {
     FrontSettings f = with("", "", NIS, OSLO);
-    f.turn(1); assertEquals("place=" + NIS + " city=" + NIS, weather(f));
-    f.turn(1); assertEquals("place=" + OSLO + " city=" + OSLO, weather(f));
-    f.turn(1); assertEquals("off, but the city stays", "place= city=" + OSLO, weather(f));
-    f.turn(-1); assertEquals("place=" + OSLO + " city=" + OSLO, weather(f));
-    f.turn(-1); assertEquals("place=" + NIS + " city=" + NIS, weather(f));
-    f.turn(-1); assertEquals("place= city=" + NIS, weather(f));
+    f.turn(1);
+    assertEquals("place=" + NIS + " city=" + NIS, weather(f));
+    f.turn(1);
+    assertEquals("place=" + OSLO + " city=" + OSLO, weather(f));
+    f.turn(1);
+    assertEquals("off, but the city stays", "place= city=" + OSLO, weather(f));
+    f.turn(-1);
+    assertEquals("place=" + OSLO + " city=" + OSLO, weather(f));
+    f.turn(-1);
+    assertEquals("place=" + NIS + " city=" + NIS, weather(f));
+    f.turn(-1);
+    assertEquals("place= city=" + NIS, weather(f));
   }
 
   @Test public void turnsWithFewOrStrangeCities() {
     FrontSettings none = with("", "");
-    none.turn(1); none.turn(-1);
+    none.turn(1);
+    none.turn(-1);
     assertEquals("place= city=", weather(none));
     FrontSettings gone = with("Gone|1|1", "Gone|1|1", NIS, OSLO);
-    gone.turn(1); assertEquals("place=" + NIS + " city=" + NIS, weather(gone));
+    gone.turn(1);
+    assertEquals("place=" + NIS + " city=" + NIS, weather(gone));
     gone = with("Gone|1|1", "Gone|1|1", NIS, OSLO);
-    gone.turn(-1); assertEquals("place=" + OSLO + " city=" + OSLO, weather(gone));
+    gone.turn(-1);
+    assertEquals("place=" + OSLO + " city=" + OSLO, weather(gone));
   }
 
   @Test public void addsAndChooses() {
@@ -162,11 +207,15 @@ public class FrontTest {
     assertEquals("not twice", 2, f.places.size());
     assertEquals("Serbia, Europe", f.countries.get(0));
     assertEquals("place=" + NIS + " city=" + NIS, weather(f));
-    f.add("A|1|1", ""); f.add("B|1|1", "");
+    f.add("A|1|1", "");
+    f.add("B|1|1", "");
     assertEquals("the most is kept by the page, not here", 4, f.places.size());
   }
 
-  /** The country is lost: an empty line where= loads as one empty country, so the new one comes second and is cut off. */
+  /**
+   * The country is lost: an empty line where= loads as one empty country, so the new one comes second and is cut
+   * off.
+   */
   @Test public void theFirstCityAfterAnySavedChoiceHasNoCountry() {
     assertTrue(save(new FrontSettings()));
     FrontSettings f = load();
@@ -211,13 +260,24 @@ public class FrontTest {
 
   @Test public void givesUpOnlyOnThisChoice() {
     FrontSettings f = load("id=5", "view=on");
-    assertFalse("nothing said", gaveUp(f)); assertFalse(old(f));
-    phone.helper("front", "on 5"); assertFalse(gaveUp(f)); assertFalse(old(f));
-    phone.helper("front", "failed 5"); assertTrue(gaveUp(f)); assertFalse(old(f));
-    phone.helper("front", "old 5"); assertTrue(gaveUp(f)); assertTrue(old(f));
-    phone.helper("front", "failed 4"); assertFalse(gaveUp(f));
-    phone.helper("front", "old 55"); assertFalse(gaveUp(f)); assertFalse(old(f));
-    phone.helper("front", "failed"); assertFalse(gaveUp(f));
+    assertFalse("nothing said", gaveUp(f));
+    assertFalse(old(f));
+    phone.helper("front", "on 5");
+    assertFalse(gaveUp(f));
+    assertFalse(old(f));
+    phone.helper("front", "failed 5");
+    assertTrue(gaveUp(f));
+    assertFalse(old(f));
+    phone.helper("front", "old 5");
+    assertTrue(gaveUp(f));
+    assertTrue(old(f));
+    phone.helper("front", "failed 4");
+    assertFalse(gaveUp(f));
+    phone.helper("front", "old 55");
+    assertFalse(gaveUp(f));
+    assertFalse(old(f));
+    phone.helper("front", "failed");
+    assertFalse(gaveUp(f));
     assertEquals("failed", status().report());
   }
 
@@ -225,8 +285,10 @@ public class FrontTest {
 
   @Test public void appsWithLights() throws Exception {
     assertEquals("apps=@missed @sms com.whatsapp", mine());
-    prefs().putString("r:org.b", "1,0,0,0,0,1").putString("r:org.a", "1,0,0,0,0").putString("r:org.off", "1,0,0,0,0,0").putString("r:org.dark", "0,0,0,0,0,1")
-      .putString("r:@call", "1,0,0,0,0,1").putString("r:@low", "1,0,0,0,0,1").putString("r:@call/Ann", "1,0,0,0,0,1").commit();
+    prefs().putString("r:org.b", "1,0,0,0,0,1").putString("r:org.a", "1,0,0,0,0")
+      .putString("r:org.off", "1,0,0,0,0,0").putString("r:org.dark", "0,0,0,0,0,1")
+      .putString("r:@call", "1,0,0,0,0,1").putString("r:@low", "1,0,0,0,0,1")
+      .putString("r:@call/Ann", "1,0,0,0,0,1").commit();
     assertEquals("apps=@missed @sms com.whatsapp org.a org.b", mine());
     prefs().putString("r:org.off/Ann", "1,0,0,0,0,1").putString("r:org.b/Bea", "1,0,0,0,0,1").commit();
     assertEquals("one person is enough", "apps=@missed @sms com.whatsapp org.a org.b org.off", mine());
@@ -235,14 +297,24 @@ public class FrontTest {
   }
 
   @Test public void noAppsWithLights() throws Exception {
-    prefs().putString("r:com.whatsapp", "8,1,1,1,1,0").putString("r:@sms", "0,1,1,1,1,1").putBoolean("l:@missed", false).commit();
+    prefs().putString("r:com.whatsapp", "8,1,1,1,1,0").putString("r:@sms", "0,1,1,1,1,1")
+      .putBoolean("l:@missed", false).commit();
     assertEquals("apps=none", mine());
   }
 
   // ---- lights or quiet hours changed ----
 
-  private void untouched(String... lines) throws Exception { stored(lines); changed(); assertEquals(String.join("\n", lines) + "\n", stored()); }
-  private void savedAgain(String... lines) { stored(lines); changed(); assertNotEquals("1", load().id); }
+  private void untouched(String... lines) throws Exception {
+    stored(lines);
+    changed();
+    assertEquals(String.join("\n", lines) + "\n", stored());
+  }
+
+  private void savedAgain(String... lines) {
+    stored(lines);
+    changed();
+    assertNotEquals("1", load().id);
+  }
 
   @Test public void savesAgainOnlyWhenSomethingIsDifferent() throws Exception {
     untouched("id=1", "view=on", "apps=all", "quiet=23-7");
@@ -284,16 +356,21 @@ public class FrontTest {
 
   @Test public void readsCities() throws Exception {
     assertEquals("Niš|43.32|21.90 / Niš / Nišava, Serbia\nReno|39.53|-119.81|F / Reno / Nevada, United States",
-      parse("{'results':[{'name':'Niš','latitude':43.32472,'longitude':21.90333,'feature_code':'PPLA','country_code':'RS','country':'Serbia','admin1':'Nišava'},"
-        + "{'name':'Reno','latitude':39.52963,'longitude':-119.8138,'feature_code':'PPL','country_code':'US','country':'United States','admin1':'Nevada'}]}"));
+      parse("{'results':[{'name':'Niš','latitude':43.32472,'longitude':21.90333,'feature_code':'PPLA',"
+        + "'country_code':'RS','country':'Serbia','admin1':'Nišava'},"
+        + "{'name':'Reno','latitude':39.52963,'longitude':-119.8138,'feature_code':'PPL',"
+        + "'country_code':'US','country':'United States','admin1':'Nevada'}]}"));
   }
 
-  private static String city(String more) { return "{'results':[{'name':'X','latitude':1,'longitude':2" + more + "}]}"; }
+  private static String city(String more) {
+    return "{'results':[{'name':'X','latitude':1,'longitude':2" + more + "}]}";
+  }
 
   @Test public void readsCitiesWithLittleSaid() throws Exception {
     assertEquals("X|1.00|2.00 / X / ", parse(city("")));
     assertEquals("X|1.00|2.00 / X / Serbia", parse(city(",'country':'Serbia'")));
-    assertEquals("the region has the same name", "X|1.00|2.00 / X / Serbia", parse(city(",'country':'Serbia','admin1':'X'")));
+    assertEquals("the region has the same name", "X|1.00|2.00 / X / Serbia",
+      parse(city(",'country':'Serbia','admin1':'X'")));
     assertEquals("X|1.00|2.00 / X / West, ", parse(city(",'admin1':'West'")));
   }
 
@@ -304,12 +381,15 @@ public class FrontTest {
   }
 
   @Test public void fahrenheitWhereItIsUsual() throws Exception {
-    for (String c : "US PR GU VI AS MP BS BZ KY PW FM MH LR".split(" ")) assertEquals(c, "X|1.00|2.00|F / X / ", parse(city(",'country_code':'" + c + "'")));
-    for (String c : new String[]{"GB", "CA", "us", ""}) assertEquals(c, "X|1.00|2.00 / X / ", parse(city(",'country_code':'" + c + "'")));
+    for (String c : "US PR GU VI AS MP BS BZ KY PW FM MH LR".split(" "))
+      assertEquals(c, "X|1.00|2.00|F / X / ", parse(city(",'country_code':'" + c + "'")));
+    for (String c : new String[]{"GB", "CA", "us", ""})
+      assertEquals(c, "X|1.00|2.00 / X / ", parse(city(",'country_code':'" + c + "'")));
   }
 
   @Test public void aNameCannotBreakTheFile() throws Exception {
-    assertEquals("a b c d e f|1.00|2.00 / a b c d e f / ", parse("{\"results\":[{\"name\":\" a|b;c\\\"d\\\\e\\nf;\",\"latitude\":1,\"longitude\":2}]}"));
+    assertEquals("a b c d e f|1.00|2.00 / a b c d e f / ",
+      parse("{\"results\":[{\"name\":\" a|b;c\\\"d\\\\e\\nf;\",\"latitude\":1,\"longitude\":2}]}"));
   }
 
   @Test public void numbersAreTheSameInEveryLanguage() throws Exception {
@@ -319,15 +399,17 @@ public class FrontTest {
         Locale.setDefault(Locale.forLanguageTag(tag));
         assertEquals("X|1.00|2.00 / X / ", parse(city("")));
       }
-    } finally { Locale.setDefault(before); }
+    } finally {
+      Locale.setDefault(before);
+    }
   }
 
   @Test public void answersWithoutCities() throws Exception {
     assertEquals("", parse("{}"));
     assertEquals("", parse("{'results':[]}"));
     assertEquals("", parse("{'results':'x'}"));
-    for (String bad : new String[]{"", "<html>", "[]", "{'results':[1]}", "{'results':[{'name':'X'}]}", "{'results':[{'latitude':1,'longitude':2}]}"})
-      assertThrows(bad, JSONException.class, () -> parse(bad));
+    for (String bad : new String[]{"", "<html>", "[]", "{'results':[1]}", "{'results':[{'name':'X'}]}",
+      "{'results':[{'latitude':1,'longitude':2}]}"}) assertThrows(bad, JSONException.class, () -> parse(bad));
   }
 
   /** The build sends every request to a closed port. */

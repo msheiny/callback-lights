@@ -18,10 +18,12 @@ public class ScreenGoldensTest {
   /** Files that no test names any more. Numbered and joined names count by their first part. */
   @Test public void noneIsLeftOver() throws Exception {
     StringBuilder tests = new StringBuilder();
-    for (File f : new File("src/test/java/app/callback/lights").listFiles((d, n) -> n.startsWith("Screen"))) tests.append(new String(Files.readAllBytes(f.toPath())));
+    for (File f : new File("src/test/java/app/callback/lights").listFiles((d, n) -> n.startsWith("Screen")))
+      tests.append(new String(Files.readAllBytes(f.toPath())));
     for (String name : ScreenGoldens.folder().list()) {
       name = name.replace(".txt", "");
-      assertTrue(name, tests.indexOf("\"" + name + "\"") >= 0 || tests.indexOf("\"" + name.substring(0, name.lastIndexOf('-') + 1) + "\"") >= 0);
+      assertTrue(name, tests.indexOf("\"" + name + "\"") >= 0
+        || tests.indexOf("\"" + name.substring(0, name.lastIndexOf('-') + 1) + "\"") >= 0);
     }
   }
 }

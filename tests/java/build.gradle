@@ -31,7 +31,9 @@ abstract class ClassesOfAar implements TransformAction<TransformParameters.None>
   }
 }
 def artifactType = Attribute.of('artifactType', String)
-[configurations.testCompileClasspath, configurations.testRuntimeClasspath].each { it.attributes.attribute(artifactType, 'jar') }
+[configurations.testCompileClasspath, configurations.testRuntimeClasspath].each {
+  it.attributes.attribute(artifactType, 'jar')
+}
 
 configurations {
   animalSniffer
@@ -71,7 +73,10 @@ def resources = tasks.register('packResources') {
   def exec = project.objects.newInstance(Execs).exec
   doLast {
     exec.exec { commandLine aapt2, 'compile', '--dir', "$app/res", '-o', "$dir/res.zip" }
-    exec.exec { commandLine aapt2, 'link', '-o', "$dir/resources.apk", '-I', androidJar.singleFile, '--manifest', "$app/AndroidManifest.xml", '-A', "$app/assets", "$dir/res.zip" }
+    exec.exec {
+      commandLine aapt2, 'link', '-o', "$dir/resources.apk", '-I', androidJar.singleFile,
+        '--manifest', "$app/AndroidManifest.xml", '-A', "$app/assets", "$dir/res.zip"
+    }
   }
 }
 
@@ -126,7 +131,8 @@ tasks.named('test') {
     void beforeTest(TestDescriptor test) { }
     void afterTest(TestDescriptor test, TestResult result) { }
     void afterSuite(TestDescriptor suite, TestResult result) {
-      if (!suite.parent) println "${result.testCount} tests, ${result.failedTestCount} failed, ${result.skippedTestCount} skipped"
+      if (suite.parent) return
+      println "${result.testCount} tests, ${result.failedTestCount} failed, ${result.skippedTestCount} skipped"
     }
   })
 }

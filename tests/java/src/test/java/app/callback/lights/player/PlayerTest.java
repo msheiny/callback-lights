@@ -27,27 +27,58 @@ public class PlayerTest {
   @org.junit.Rule public final TestPhone phone = new TestPhone();
   @org.junit.Rule public final LocalTime clock = new LocalTime();
 
-  private static final int STEADY = 0, BLINK = 1, FADE = 2, CHASE = 3, SLOW = 0, NORMAL = 1, FAST = 2, S5 = 0, S15 = 1, UNTIL_READ = 4;
+  private static final int STEADY = 0, BLINK = 1, FADE = 2, CHASE = 3, SLOW = 0, NORMAL = 1, FAST = 2, S5 = 0,
+    S15 = 1, UNTIL_READ = 4;
   private static final int MINUTE = 60000;
   private static final String AMBIENT = "@ambient";
   private LedLog leds;
 
-  @Before public void noon() throws Exception { leds = new LedLog(phone.led()); clock.set(12, 0); }
+  @Before public void noon() throws Exception {
+    leds = new LedLog(phone.led());
+    clock.set(12, 0);
+  }
+
   @After public void close() throws Exception { leds.close(); }
 
   // ---- the app's classes, in one place ----
 
   private static Rule rule(int lamps, int mode, int time, int speed, int level) {
     Rule r = new Rule();
-    r.lamps = lamps; r.mode = mode; r.time = time; r.speed = speed; r.level = level;
+    r.lamps = lamps;
+    r.mode = mode;
+    r.time = time;
+    r.speed = speed;
+    r.level = level;
     return r;
   }
+
   private static Rule steady(int lamps, int time) { return rule(lamps, STEADY, time, NORMAL, 2); }
-  private static Rule off(Rule r) { r.on = false; return r; }
-  private void play(Rule r, String key) { player().play(r, key); idle(); }
-  private void ambient(Rule r) { player().setAmbient(r); idle(); }
-  private void stop(String key) { player().stop(key); idle(); }
-  private void read(String key) { player().markRead(key); idle(); }
+
+  private static Rule off(Rule r) {
+    r.on = false;
+    return r;
+  }
+
+  private void play(Rule r, String key) {
+    player().play(r, key);
+    idle();
+  }
+
+  private void ambient(Rule r) {
+    player().setAmbient(r);
+    idle();
+  }
+
+  private void stop(String key) {
+    player().stop(key);
+    idle();
+  }
+
+  private void read(String key) {
+    player().markRead(key);
+    idle();
+  }
+
   private String playing() { return player().key; }
   private Player player() { return Player.get(phone.context()); }
 
@@ -97,10 +128,14 @@ public class PlayerTest {
   @Test public void blinks() {
     play(rule(0b01001, BLINK, S5, FAST, 2), "a");
     assertEquals("0=ff 1=00 2=00 3=ff 4=00", leds.next());
-    pass(239); assertEquals("looks every 40 ms, so not yet at 220", "", leds.next());
-    pass(1); assertEquals("0=00 3=00", leds.next());
-    pass(199); assertEquals("", leds.next());
-    pass(1); assertEquals("0=ff 3=ff", leds.next());
+    pass(239);
+    assertEquals("looks every 40 ms, so not yet at 220", "", leds.next());
+    pass(1);
+    assertEquals("0=00 3=00", leds.next());
+    pass(199);
+    assertEquals("", leds.next());
+    pass(1);
+    assertEquals("0=ff 3=ff", leds.next());
   }
 
   @Test public void blinksUntilTheEnd() {
@@ -138,8 +173,10 @@ public class PlayerTest {
     assertTrue(phone.led().delete());
     assertTrue(phone.led().createNewFile());
     leds = new LedLog(phone.led());
-    pass(MINUTE - 1); assertEquals("", leds.next());
-    pass(1); assertEquals("0=ff 1=00 2=00 3=00 4=00", leds.next());
+    pass(MINUTE - 1);
+    assertEquals("", leds.next());
+    pass(1);
+    assertEquals("0=ff 1=00 2=00 3=00 4=00", leds.next());
   }
 
   @Test public void knowsWhetherItCanWrite() {
@@ -151,9 +188,12 @@ public class PlayerTest {
   // ---- what plays ----
 
   @Test public void aRuleThatIsOffOrDarkDoesNotPlay() {
-    play(off(steady(1, S5)), "a"); assertNull(playing());
-    play(steady(0, S5), "a"); assertNull(playing());
-    play(steady(0, S5), "test"); assertNull(playing());
+    play(off(steady(1, S5)), "a");
+    assertNull(playing());
+    play(steady(0, S5), "a");
+    assertNull(playing());
+    play(steady(0, S5), "test");
+    assertNull(playing());
     assertEquals("", leds.next());
   }
 
@@ -173,8 +213,10 @@ public class PlayerTest {
     pass(4000);
     play(steady(1, S5), "a");
     leds.next();
-    pass(4999); assertEquals("", leds.next());
-    pass(1); assertEquals("0=00", leds.next());
+    pass(4999);
+    assertEquals("", leds.next());
+    pass(1);
+    assertEquals("0=00", leds.next());
   }
 
   @Test public void nothingInterruptsARingingCall() {
@@ -194,7 +236,8 @@ public class PlayerTest {
   @Test public void stopsOnlyWhatItNames() {
     play(steady(0b101, UNTIL_READ), "a");
     leds.next();
-    stop("b"); stop(AMBIENT);
+    stop("b");
+    stop(AMBIENT);
     assertEquals("a", playing());
     assertEquals("", leds.next());
     stop("a");
@@ -205,16 +248,20 @@ public class PlayerTest {
   }
 
   @Test public void stoppingBeforeAnythingPlayedDoesNothing() {
-    stop("a"); read("a");
+    stop("a");
+    read("a");
     assertEquals("", leds.next());
   }
 
   @Test public void readingEndsOnlyWhatLastsUntilRead() {
     play(steady(1, S15), "a");
-    read("a"); assertEquals("a", playing());
+    read("a");
+    assertEquals("a", playing());
     play(steady(1, UNTIL_READ), "a");
-    read("b"); assertEquals("a", playing());
-    read("a"); assertNull(playing());
+    read("b");
+    assertEquals("a", playing());
+    read("a");
+    assertNull(playing());
   }
 
   // ---- how long ----
@@ -225,8 +272,10 @@ public class PlayerTest {
     leds.next();
     assertTrue(awake());
     // At ten minutes one light is on, at the next look both are.
-    pass(39); assertEquals("", leds.next());
-    pass(1); assertEquals("1=ff", leds.next());
+    pass(39);
+    assertEquals("", leds.next());
+    pass(1);
+    assertEquals("1=ff", leds.next());
     assertFalse("the phone may sleep", awake());
     pass(10L * 60 * MINUTE); // quiet hours are eleven hours away
     assertEquals("", leds.next());
@@ -237,27 +286,35 @@ public class PlayerTest {
 
   @Test public void lowBatteryEndsAfterTenMinutes() {
     play(steady(2, UNTIL_READ), "@low");
-    pass(10 * MINUTE - 1); assertEquals("@low", playing());
-    pass(1); assertNull(playing());
+    pass(10 * MINUTE - 1);
+    assertEquals("@low", playing());
+    pass(1);
+    assertNull(playing());
     play(steady(2, S5), "@low");
-    pass(5000); assertNull(playing());
+    pass(5000);
+    assertNull(playing());
   }
 
   @Test public void aTestIsShortAndPlaysEvenWhatIsOff() {
     play(off(steady(2, UNTIL_READ)), "test");
     assertEquals("0=00 1=ff 2=00 3=00 4=00", leds.next());
-    pass(14999); assertEquals("test", playing());
-    pass(1); assertNull(playing());
+    pass(14999);
+    assertEquals("test", playing());
+    pass(1);
+    assertNull(playing());
     play(steady(2, S5), "test");
-    pass(5000); assertNull(playing());
+    pass(5000);
+    assertNull(playing());
   }
 
   // ---- quiet hours ----
 
   @Test public void quietHours() {
     clock.set(23, 0);
-    play(steady(1, S5), "a"); assertNull(playing());
-    play(steady(1, S5), "@call"); assertNull(playing());
+    play(steady(1, S5), "a");
+    assertNull(playing());
+    play(steady(1, S5), "@call");
+    assertNull(playing());
     assertEquals("", leds.next());
     play(steady(1, S5), "test");
     assertEquals("a test always plays", "test", playing());
@@ -266,11 +323,14 @@ public class PlayerTest {
   @Test public void playingDoesNotReachIntoQuietHours() {
     clock.set(22, 57);
     play(steady(1, UNTIL_READ), "a");
-    pass(3 * MINUTE - 1); assertEquals("a", playing());
-    pass(1); assertNull(playing());
+    pass(3 * MINUTE - 1);
+    assertEquals("a", playing());
+    pass(1);
+    assertNull(playing());
     clock.set(22, 59);
     play(steady(1, S5), "a");
-    pass(5000); assertNull(playing());
+    pass(5000);
+    assertNull(playing());
   }
 
   // ---- charging ----
@@ -281,7 +341,8 @@ public class PlayerTest {
     assertEquals("its lights are cleared first", "0=00 1=00 2=00 3=00 4=00 3=ff", leds.next());
     play(steady(1, S5), "a");
     assertEquals("0=ff 3=00", leds.next());
-    pass(4999); assertEquals("", leds.next());
+    pass(4999);
+    assertEquals("", leds.next());
     pass(1);
     assertEquals("0=00 3=ff", leds.next());
     assertEquals(AMBIENT, playing());
@@ -296,11 +357,13 @@ public class PlayerTest {
     ambient(steady(8, UNTIL_READ));
     assertEquals("a", playing());
     assertEquals("", leds.next());
-    pass(5000); assertEquals("0=00 3=ff", leds.next());
+    pass(5000);
+    assertEquals("0=00 3=ff", leds.next());
     play(steady(1, S5), "a");
     ambient(null);
     assertEquals("a", playing());
-    pass(5000); assertNull(playing());
+    pass(5000);
+    assertNull(playing());
   }
 
   @Test public void chargingKeepsMoving() {
@@ -316,14 +379,19 @@ public class PlayerTest {
     clock.set(22, 58);
     ambient(steady(8, UNTIL_READ));
     leds.next();
-    pass(2 * MINUTE - 1); assertEquals("", leds.next());
+    pass(2 * MINUTE - 1);
+    assertEquals("", leds.next());
     clock.set(23, 0);
-    pass(1); assertEquals("3=00", leds.next());
+    pass(1);
+    assertEquals("3=00", leds.next());
     assertNull(playing());
-    pass(5 * MINUTE); assertEquals("looks every five minutes", "", leds.next());
+    pass(5 * MINUTE);
+    assertEquals("looks every five minutes", "", leds.next());
     clock.set(7, 0);
-    pass(5 * MINUTE - 1); assertEquals("", leds.next());
-    pass(1); assertEquals("3=ff", leds.next());
+    pass(5 * MINUTE - 1);
+    assertEquals("", leds.next());
+    pass(1);
+    assertEquals("3=ff", leds.next());
     assertEquals(AMBIENT, playing());
   }
 
@@ -333,18 +401,23 @@ public class PlayerTest {
     play(steady(1, S5), "a");
     assertEquals("lights:play", shadowOf(wakeLock()).getTag());
     // The clock moves on, but the player does not get to run.
-    ShadowSystemClock.advanceBy(Duration.ofMillis(7000)); assertTrue(awake());
-    ShadowSystemClock.advanceBy(Duration.ofMillis(1)); assertFalse(awake());
+    ShadowSystemClock.advanceBy(Duration.ofMillis(7000));
+    assertTrue(awake());
+    ShadowSystemClock.advanceBy(Duration.ofMillis(1));
+    assertFalse(awake());
   }
 
   @Test public void staysAwakeAtMostTenMinutes() {
     play(steady(1, UNTIL_READ), "a");
-    ShadowSystemClock.advanceBy(Duration.ofMillis(10 * MINUTE + 2000)); assertTrue(awake());
-    ShadowSystemClock.advanceBy(Duration.ofMillis(1)); assertFalse(awake());
+    ShadowSystemClock.advanceBy(Duration.ofMillis(10 * MINUTE + 2000));
+    assertTrue(awake());
+    ShadowSystemClock.advanceBy(Duration.ofMillis(1));
+    assertFalse(awake());
   }
 
   @Test public void sleepsOnceItIsOff() {
-    play(steady(1, S5), "a"); play(steady(2, S5), "b");
+    play(steady(1, S5), "a");
+    play(steady(2, S5), "b");
     PowerManager.WakeLock first = wakeLock();
     pass(5000);
     assertFalse(awake());
