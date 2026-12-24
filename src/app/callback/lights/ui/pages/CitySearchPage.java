@@ -20,9 +20,11 @@ final class CitySearchPage extends SearchPage {
   /** Goes up when something is typed or the page is left: older searches are of no use then. */
   private int currentSearch;
 
-  CitySearchPage(Navigator navigator) {
-    super(navigator);
+  private CitySearchPage(Navigator navigator) { super(navigator); }
+
+  static void open(Navigator navigator) {
     navigator.scrollToTop();
+    navigator.open(new CitySearchPage(navigator));
   }
 
   @Override String hint() { return "Type your city"; }
@@ -37,7 +39,7 @@ final class CitySearchPage extends SearchPage {
 
   @Override void leave() {
     currentSearch++;
-    if (session.front.places.isEmpty()) navigator.open(new FrontPage(navigator, FrontPage.WEATHER_ROW));
+    if (session.front.places.isEmpty()) FrontPage.open(navigator, FrontPage.WEATHER_ROW);
     else navigator.open(CitiesPage.atAddRow(navigator));
   }
 
@@ -45,7 +47,7 @@ final class CitySearchPage extends SearchPage {
     if (row >= found.size()) return;
     session.front.add(found.get(row).place, found.get(row).country);
     navigator.afterSaving(session.front.save(navigator.context()));
-    navigator.open(new FrontPage(navigator, FrontPage.WEATHER_ROW));
+    FrontPage.open(navigator, FrontPage.WEATHER_ROW);
   }
 
   // ---- searching ----

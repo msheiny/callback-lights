@@ -5,16 +5,15 @@ import app.callback.lights.ui.Navigator;
 import app.callback.lights.ui.Page;
 import app.callback.lights.ui.Painter;
 import app.callback.lights.updates.Updates;
-import java.util.function.Supplier;
 
 /** How to install or update the helper, or what it does once it is there. */
 final class HelperPage extends Page {
   private static final long HELPER_CHECK_MILLIS = 1000;
 
-  private final Supplier<Page> previous;
+  private final Runnable previous;
 
-  /** previous makes the page to go back to. */
-  HelperPage(Navigator navigator, Supplier<Page> previous) {
+  /** previous opens the page to go back to. */
+  HelperPage(Navigator navigator, Runnable previous) {
     super(navigator);
     this.previous = previous;
   }
@@ -36,10 +35,10 @@ final class HelperPage extends Page {
    */
   @Override public int rowCount() { return RuleEditPage.rowCount(session.apps.opened().key); }
 
-  @Override public void back() { navigator.open(previous.get()); }
+  @Override public void back() { previous.run(); }
 
   @Override public void ok() {
-    if (isUpToDate()) navigator.open(new NotificationsPage(navigator, RuleKeys.CALL));
+    if (isUpToDate()) NotificationsPage.open(navigator, RuleKeys.CALL);
     else download();
   }
 

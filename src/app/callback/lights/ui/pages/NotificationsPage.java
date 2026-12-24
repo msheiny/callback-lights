@@ -19,22 +19,25 @@ public final class NotificationsPage extends Page {
   private static final float DOTS_X = 248;
   private static final float DOTS_STEP = 13;
 
-  /** With the first row selected. */
-  NotificationsPage(Navigator navigator) { this(navigator, ""); }
-
-  /** With the row of this key selected, or the first if there is none. */
-  public NotificationsPage(Navigator navigator, String key) {
+  private NotificationsPage(Navigator navigator, int row) {
     super(navigator);
-    session.apps.load();
-    selected = session.apps.rowOf(key);
-  }
-
-  /** With this row selected, or the last if there are fewer. */
-  NotificationsPage(Navigator navigator, int row) {
-    super(navigator);
-    session.apps.load();
     selected = row;
     keepSelectionInList();
+  }
+
+  /** Loads the list and opens it with the first row selected. */
+  static void open(Navigator navigator) { open(navigator, ""); }
+
+  /** The same with the row of this key selected, or the first if there is none. */
+  public static void open(Navigator navigator, String key) {
+    navigator.session.apps.load();
+    navigator.open(new NotificationsPage(navigator, navigator.session.apps.rowOf(key)));
+  }
+
+  /** The same with this row selected, or the last if there are fewer. */
+  static void open(Navigator navigator, int row) {
+    navigator.session.apps.load();
+    navigator.open(new NotificationsPage(navigator, row));
   }
 
   /** Apps may have come or gone. */
@@ -65,17 +68,17 @@ public final class NotificationsPage extends Page {
         navigator.open(new AddPage(navigator));
         break;
       case AppList.HELPER_ROW:
-        navigator.open(new HelperPage(navigator, this::pageAfterHelper));
+        navigator.open(new HelperPage(navigator, this::openAfterHelper));
         break;
       default:
-        navigator.open(new RuleEditPage(navigator, row));
+        RuleEditPage.open(navigator, row);
     }
   }
 
   /** The row that led to the helper is gone once that is installed. */
-  private NotificationsPage pageAfterHelper() {
+  private void openAfterHelper() {
     boolean installed = session.helper.isHelperInstalled();
-    return new NotificationsPage(navigator, installed ? "" : AppList.HELPER_ROW);
+    open(navigator, installed ? "" : AppList.HELPER_ROW);
   }
 
   // ---- drawing ----

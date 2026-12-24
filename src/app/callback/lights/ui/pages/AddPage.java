@@ -22,14 +22,14 @@ final class AddPage extends Page {
 
   @Override public void ok() { add(selected); }
 
-  @Override public void back() { navigator.open(new NotificationsPage(navigator, AppList.ADD_ROW)); }
+  @Override public void back() { NotificationsPage.open(navigator, AppList.ADD_ROW); }
 
   private void add(int row) {
     if (row >= candidates().size()) return;
     String key = candidates().get(row).key;
     session.rules.setListed(key, true);
     HelperEvents.get(navigator.context()).ruleChanged(key);
-    navigator.open(new NotificationsPage(navigator, key));
+    NotificationsPage.open(navigator, key);
   }
 
   @Override public void draw(Painter painter) {

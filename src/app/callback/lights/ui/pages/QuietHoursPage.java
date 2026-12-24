@@ -23,7 +23,7 @@ final class QuietHoursPage extends Page {
 
   @Override public void ok() { change(1); }
 
-  @Override public void back() { navigator.open(new NotificationsPage(navigator)); }
+  @Override public void back() { NotificationsPage.open(navigator); }
 
   @Override public void change(int step) {
     switch (selected) {

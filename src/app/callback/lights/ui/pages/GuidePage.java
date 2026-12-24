@@ -64,7 +64,7 @@ final class GuidePage extends Page {
 
   @Override public int rowCount() { return TOPICS.length - VISIBLE + 1; }
 
-  @Override public void back() { navigator.open(new FrontPage(navigator, 0)); }
+  @Override public void back() { FrontPage.open(navigator, 0); }
 
   @Override public void draw(Painter painter) {
     for (int i = 0; i < VISIBLE; i++) {

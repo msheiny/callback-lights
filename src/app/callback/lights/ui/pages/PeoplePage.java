@@ -27,13 +27,18 @@ public final class PeoplePage extends SearchPage {
   /** Those whose name goes with what is typed. */
   private final List<Candidate> matching = new ArrayList<>();
 
-  public PeoplePage(Navigator navigator) {
+  private PeoplePage(Navigator navigator) {
     super(navigator);
-    session.player.stop(Player.TEST);
-    navigator.scrollToTop();
     app = session.apps.opened().key;
     everyone = findEveryone();
     matching.addAll(everyone);
+  }
+
+  /** Opens the page for the app or event whose page is open, or was last. */
+  public static void open(Navigator navigator) {
+    navigator.session.player.stop(Player.TEST);
+    navigator.scrollToTop();
+    navigator.open(new PeoplePage(navigator));
   }
 
   private List<Candidate> findEveryone() {
@@ -57,7 +62,7 @@ public final class PeoplePage extends SearchPage {
   }
 
   /** The contacts can be read now, or still not. */
-  @Override public void onPermissionResult() { navigator.open(new PeoplePage(navigator)); }
+  @Override public void onPermissionResult() { open(navigator); }
 
   @Override public boolean needsNotificationAccess() { return true; }
 
@@ -73,7 +78,7 @@ public final class PeoplePage extends SearchPage {
   }
 
   @Override void leave() {
-    navigator.open(new RuleEditPage(navigator, session.apps.openedRow(), RuleEditPage.PEOPLE_ROW));
+    RuleEditPage.open(navigator, session.apps.openedRow(), RuleEditPage.PEOPLE_ROW);
   }
 
   @Override public void ok() { add(selected); }
@@ -86,9 +91,8 @@ public final class PeoplePage extends SearchPage {
     rule.on = true;
     session.rules.save(person.key, rule);
     session.rules.savePerson(person.key, person.name);
-    NotificationsPage list = new NotificationsPage(navigator, person.key);
-    navigator.open(list);
-    list.ok();
+    NotificationsPage.open(navigator, person.key);
+    navigator.page().ok();
   }
 
   // ---- from letter to letter ----
@@ -99,7 +103,7 @@ public final class PeoplePage extends SearchPage {
     int count = matching.size();
     int row = selected;
     do {
-      row = (row + step + count) % count;
+      row = turned(row, step, count);
     } while (row != selected && group(row).equals(group(selected)));
     // Backwards this is the end of a letter, and the start is wanted.
     while (step < 0 && row > 0 && group(row - 1).equals(group(row))) row--;

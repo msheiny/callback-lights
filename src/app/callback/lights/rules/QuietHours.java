@@ -5,7 +5,10 @@ import android.content.SharedPreferences;
 import app.callback.lights.front.FrontSettings;
 import java.util.Calendar;
 
-/** The hours in which nothing lights up, from one full hour to another. Stored next to the rules. */
+/**
+ * The hours in which nothing lights up, from one full hour to another. Stored next to the rules. Changes call
+ * FrontSettings.refresh, as the file of the front screen has these hours too.
+ */
 public final class QuietHours {
   /** Instead of a time until quiet hours: they never begin. */
   public static final long NEVER = -1;

@@ -340,9 +340,9 @@ public class MainLogicTest {
 
   /** On the page where a person is picked for this app; those found are in chats. */
   private void people(String pkg) {
-    main().navigator.open(new NotificationsPage(main().navigator, pkg));
+    NotificationsPage.open(main().navigator, pkg);
     main().navigator.page().ok();
-    main().navigator.open(new PeoplePage(main().navigator));
+    PeoplePage.open(main().navigator);
   }
   private PeoplePage page() { return (PeoplePage) main().navigator.page(); }
   private String found() { return list(PagesAccess.matching(page())); }

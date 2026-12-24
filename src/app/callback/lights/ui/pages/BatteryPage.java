@@ -32,7 +32,7 @@ final class BatteryPage extends Page {
   @Override public void back() { navigator.open(new MenuPage(navigator, MenuPage.BATTERY_ROW)); }
 
   private void openHelper() {
-    navigator.open(new HelperPage(navigator, () -> new BatteryPage(navigator)));
+    navigator.open(new HelperPage(navigator, () -> navigator.open(new BatteryPage(navigator))));
   }
 
   // ---- drawing ----

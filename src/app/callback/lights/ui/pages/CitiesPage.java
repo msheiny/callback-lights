@@ -18,8 +18,11 @@ final class CitiesPage extends Page {
   /** Opens the cities there are, or without any the search for one. */
   static void open(Navigator navigator) {
     FrontSettings front = navigator.session.front;
-    int chosen = Math.max(0, front.places.indexOf(front.city));
-    navigator.open(front.places.isEmpty() ? new CitySearchPage(navigator) : new CitiesPage(navigator, chosen));
+    if (front.places.isEmpty()) {
+      CitySearchPage.open(navigator);
+      return;
+    }
+    navigator.open(new CitiesPage(navigator, Math.max(0, front.places.indexOf(front.city))));
   }
 
   /** The page with the row to add a city selected. */
@@ -51,11 +54,11 @@ final class CitiesPage extends Page {
     else selected = Math.min(selected, session.front.places.size() - 1);
   }
 
-  @Override public void back() { navigator.open(new FrontPage(navigator, FrontPage.WEATHER_ROW)); }
+  @Override public void back() { FrontPage.open(navigator, FrontPage.WEATHER_ROW); }
 
   private void choose(int row) {
     if (!isCity(row)) {
-      navigator.open(new CitySearchPage(navigator));
+      CitySearchPage.open(navigator);
       return;
     }
     session.front.choose(session.front.places.get(row));

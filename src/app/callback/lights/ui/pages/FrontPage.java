@@ -18,11 +18,15 @@ final class FrontPage extends Page {
   private static final float OPTION_HEIGHT = 37;
   private static final long HELPER_CHECK_MILLIS = 1000;
 
-  /** Starts from what was saved last. */
-  FrontPage(Navigator navigator, int row) {
+  private FrontPage(Navigator navigator, int row) {
     super(navigator);
     selected = row;
-    session.front = FrontSettings.load(navigator.context());
+  }
+
+  /** Opens the page with this row selected. Starts from what was saved last. */
+  static void open(Navigator navigator, int row) {
+    navigator.session.front = FrontSettings.load(navigator.context());
+    navigator.open(new FrontPage(navigator, row));
   }
 
   /** Whether there is a helper that can do this. Without one the page says so and has no settings. */
@@ -56,7 +60,7 @@ final class FrontPage extends Page {
   }
 
   private void openHelper() {
-    navigator.open(new HelperPage(navigator, () -> new FrontPage(navigator, ON_ROW)));
+    navigator.open(new HelperPage(navigator, () -> open(navigator, ON_ROW)));
   }
 
   @Override public void change(int step) {

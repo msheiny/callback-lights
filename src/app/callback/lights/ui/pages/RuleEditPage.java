@@ -45,16 +45,22 @@ public final class RuleEditPage extends Page {
   /** The light under the cursor, while the row of the lights is selected. */
   private int lampCursor;
 
-  RuleEditPage(Navigator navigator, int listRow) { this(navigator, listRow, LAMPS_ROW); }
-
-  RuleEditPage(Navigator navigator, int listRow, int selected) {
+  private RuleEditPage(Navigator navigator, int selected) {
     super(navigator);
-    this.listRow = listRow;
     this.selected = selected;
-    session.apps.setOpenedRow(listRow);
+    listRow = session.apps.openedRow();
     owner = session.apps.opened();
     rule = session.rules.load(owner.key);
     lampCursor = rule.lamps == 0 ? 0 : Integer.numberOfTrailingZeros(rule.lamps);
+  }
+
+  /** Opens the page of this row of the list. */
+  static void open(Navigator navigator, int listRow) { open(navigator, listRow, LAMPS_ROW); }
+
+  /** The same with another row of the page selected than the first. */
+  static void open(Navigator navigator, int listRow, int selected) {
+    navigator.session.apps.setOpenedRow(listRow);
+    navigator.open(new RuleEditPage(navigator, selected));
   }
 
   /** Whether this app or event can have people: battery and charging are nobody's. */
@@ -78,7 +84,7 @@ public final class RuleEditPage extends Page {
 
   @Override public int rowCount() { return rowCount(owner.key); }
 
-  @Override public void back() { navigator.open(new NotificationsPage(navigator, owner.key)); }
+  @Override public void back() { NotificationsPage.open(navigator, owner.key); }
 
   private boolean isTesting() { return session.player.isPlaying(Player.TEST); }
 
@@ -138,7 +144,7 @@ public final class RuleEditPage extends Page {
 
   private void choosePerson() {
     if (!session.contacts.isAllowed()) navigator.requestPermission(Manifest.permission.READ_CONTACTS);
-    navigator.open(new PeoplePage(navigator));
+    PeoplePage.open(navigator);
   }
 
   /** A person loses the rule; an app or event keeps it, and only goes off the list. */
@@ -146,12 +152,12 @@ public final class RuleEditPage extends Page {
     session.player.stop(Player.TEST);
     if (RuleKeys.isPerson(owner.key)) {
       session.rules.removePerson(owner.key);
-      navigator.open(new NotificationsPage(navigator, RuleKeys.appOf(owner.key)));
+      NotificationsPage.open(navigator, RuleKeys.appOf(owner.key));
       return;
     }
     session.rules.setListed(owner.key, false);
     HelperEvents.get(navigator.context()).ruleChanged(owner.key);
-    navigator.open(new NotificationsPage(navigator, listRow));
+    NotificationsPage.open(navigator, listRow);
   }
 
   // ---- drawing ----

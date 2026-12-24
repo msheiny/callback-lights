@@ -41,10 +41,10 @@ public final class MenuPage extends Page {
   private void open(int row) {
     switch (row) {
       case FRONT_ROW:
-        navigator.open(new FrontPage(navigator, 0));
+        FrontPage.open(navigator, 0);
         break;
       case NOTIFICATIONS_ROW:
-        navigator.open(new NotificationsPage(navigator));
+        NotificationsPage.open(navigator);
         break;
       case TWEAKS_ROW:
         navigator.open(new TweaksPage(navigator));
@@ -53,7 +53,7 @@ public final class MenuPage extends Page {
         navigator.open(new BatteryPage(navigator));
         break;
       case HELPER_ROW:
-        navigator.open(new HelperPage(navigator, () -> new MenuPage(navigator, HELPER_ROW)));
+        navigator.open(new HelperPage(navigator, () -> navigator.open(new MenuPage(navigator, HELPER_ROW))));
         break;
       default:
         navigator.open(new UpdatesPage(navigator));

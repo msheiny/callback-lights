@@ -11,7 +11,8 @@ import java.util.TreeSet;
 
 /**
  * The preferences "lights": every rule, who has one, and what is on the list of notifications.
- * Has no state of its own, so any number of these can be used at once.
+ * Has no state of its own, so any number of these can be used at once. Changes call FrontSettings.refresh, as
+ * the front screen can show only the apps with lights on, and its file has a list of those.
  */
 public final class RuleStore {
   private static final String PREFERENCES = "lights";

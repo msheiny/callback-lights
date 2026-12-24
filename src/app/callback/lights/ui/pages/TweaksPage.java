@@ -39,7 +39,7 @@ public final class TweaksPage extends Page {
   @Override public void back() { navigator.open(new MenuPage(navigator, MenuPage.TWEAKS_ROW)); }
 
   private void openHelper() {
-    navigator.open(new HelperPage(navigator, () -> new TweaksPage(navigator)));
+    navigator.open(new HelperPage(navigator, () -> navigator.open(new TweaksPage(navigator))));
   }
 
   /** The next (1) or previous (-1) choice on the selected row. */
