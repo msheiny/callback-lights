@@ -235,7 +235,7 @@ You need a JDK and the Android SDK with build-tools 36.0.0 and platform android-
 
 The result is `out/lights.apk`, signed with a throwaway test key unless you set `KEYSTORE` and `KEYSTORE_PASS`. Android won't install it over a release signed with another key. `build.sh` does all of it alone: Gradle is for the [tests](#tests) only.
 
-`helper/build.sh` makes `out/lights-helper.rpm`, with `out/lights.apk` inside, so build the app first. It needs Docker, and compiles the one small program in it (`helper/keys.c`) there too. The front screen is in `helper/front/`; `node dev/front-preview.js` makes the small pictures of it for the app.
+`helper/build.sh` makes `out/lights-helper.rpm`, with `out/lights.apk` inside, so build the app first. It needs Docker, and compiles the one small program in it (`helper/keys/`) there too. The front screen is in `helper/front/`; `node dev/front-preview.js` makes the small pictures of it for the app.
 
 `PHONE=<ip> dev/install.sh` installs the app and the helper over SSH. It needs root login by key.
 
@@ -258,7 +258,7 @@ The app is in `src/`, in Java. `Main` is its one screen and `Listener` gets the 
 | `ui` | drawing, keys and going from page to page |
 | `ui.pages` | one class for each page |
 
-The helper is in `helper/`: `callback-lights` is the shell script, `front/` the front screen in QML, and `keys.c` the small program in C.
+The helper is in `helper/`: `callback-lights` is the shell script, `front/` the front screen in QML, and `keys/` the small program in C. Its `main.c` starts one of three parts: `volume_keys.c` for the volume keys, `bell.c` to tell the script that the app has saved something, and `keypad_light.c` for the keypad light.
 
 ## Tests
 
