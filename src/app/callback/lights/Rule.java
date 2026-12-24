@@ -126,10 +126,15 @@ class Rule {
   /** Milliseconds until quiet hours begin; 0 while they last, -1 when off. */
   static long untilQuiet(Context c) {
     SharedPreferences p = prefs(c);
-    int from = p.getInt("from", 23) * 60, to = p.getInt("to", 7) * 60;
-    if (!p.getBoolean("quiet", true) || from == to) return -1;
+    if (!p.getBoolean("quiet", true)) return -1;
     Calendar n = Calendar.getInstance();
-    int now = n.get(Calendar.HOUR_OF_DAY) * 60 + n.get(Calendar.MINUTE);
+    return untilQuiet(p.getInt("from", 23), p.getInt("to", 7), n.get(Calendar.HOUR_OF_DAY) * 60 + n.get(Calendar.MINUTE));
+  }
+
+  /** The same for quiet hours between these two hours, at this minute of the day. -1 when both hours are the same. */
+  static long untilQuiet(int fromHour, int toHour, int now) {
+    int from = fromHour * 60, to = toHour * 60;
+    if (from == to) return -1;
     if (from < to ? now >= from && now < to : now >= from || now < to) return 0;
     return ((from - now + 1440) % 1440) * 60000L;
   }

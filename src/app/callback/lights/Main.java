@@ -84,7 +84,7 @@ public class Main extends Activity {
         c.setInstanceFollowRedirects(false); c.setRequestMethod("HEAD"); c.setConnectTimeout(15000); c.setReadTimeout(15000);
         String to = c.getHeaderField("Location");
         c.disconnect();
-        if (to != null && to.matches(".*/tag/v?[0-9]+(\\.[0-9]+)*")) v = to.substring(to.lastIndexOf('/') + 1).replaceFirst("^v", "");
+        v = versionFromRedirect(to);
       } catch (Exception e) { }
       SharedPreferences.Editor e = up().edit().putBoolean("failed", v == null);
       if (v != null) e.putString("latest", v).putLong("checked", System.currentTimeMillis());
@@ -93,6 +93,11 @@ public class Main extends Activity {
       view.postInvalidate();
     }).start();
     view.invalidate();
+  }
+
+  /** The version at the end of the link to a release; null if it is no such link. */
+  static String versionFromRedirect(String to) {
+    return to != null && to.matches(".*/tag/v?[0-9]+(\\.[0-9]+)*") ? to.substring(to.lastIndexOf('/') + 1).replaceFirst("^v", "") : null;
   }
 
   String latest() { return up().getString("latest", ""); }
@@ -306,15 +311,13 @@ public class Main extends Activity {
     front.add(found.get(i)[0], found.get(i)[2]); keep(); frontPage(WEATHER);
   }
 
-  static final File BAT = new File("/sys/class/power_supply/battery");
-
-  int milliamps() { try { return Math.abs(Integer.parseInt(Events.read(new File(BAT, "current_now")))) / 1000; } catch (NumberFormatException e) { return 0; } }
+  int milliamps() { try { return Math.abs(Integer.parseInt(Events.read(new File(Events.batteryDir, "current_now")))) / 1000; } catch (NumberFormatException e) { return 0; } }
 
   /** How fast it charges, in watts. */
   String charge() {
     int ma = milliamps();
     float volts;
-    try { volts = Integer.parseInt(Events.read(new File(BAT, "voltage_now"))) / 1e6f; } catch (NumberFormatException e) { return ma + " mA"; }
+    try { volts = Integer.parseInt(Events.read(new File(Events.batteryDir, "voltage_now"))) / 1e6f; } catch (NumberFormatException e) { return ma + " mA"; }
     return String.format(Locale.US, "%.1f W", ma * volts / 1000);
   }
 
@@ -338,7 +341,7 @@ public class Main extends Activity {
   }
 
   /** Battery temperature in °C, or -99 when the phone does not say. */
-  int temperature() { try { return Math.round(Integer.parseInt(Events.read(new File(BAT, "temp"))) / 10f); } catch (NumberFormatException e) { return -99; } }
+  int temperature() { try { return Math.round(Integer.parseInt(Events.read(new File(Events.batteryDir, "temp"))) / 10f); } catch (NumberFormatException e) { return -99; } }
 
   String version() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (PackageManager.NameNotFoundException e) { return ""; } }
 
@@ -758,7 +761,7 @@ public class Main extends Activity {
           {"Front screen", m.frontSummary()},
           {"Notifications", m.allowed ? "Colours for each app" : "Needs notification access"},
           {"Tweaks", helper ? "Keypad backlight and more" : "Keypad backlight. Needs the helper"},
-          {"Battery", Events.read(new File(BAT, "capacity")) + " %, " + (Events.read(new File(BAT, "status")).equals("Charging") ? "charging " + m.charge() : "using " + m.milliamps() + " mA")},
+          {"Battery", Events.read(new File(Events.batteryDir, "capacity")) + " %, " + (Events.read(new File(Events.batteryDir, "status")).equals("Charging") ? "charging " + m.charge() : "using " + m.milliamps() + " mA")},
           {"Helper", helper ? (m.helperBehind() ? "Older than Lights. Update it" : "Installed") : "Calls, SMS, charging. Not installed"},
           {"Updates", m.updatesSummary()}};
         for (int i = 0; i < 6; i++) { float y = 46 + i * 56; int at = i; row(c, i, y, rows[i][0], rows[i][1], i == 5 ? 200 : 270); tap(0, y, 320, y + 56, () -> m.openMenu(at)); }
@@ -834,9 +837,9 @@ public class Main extends Activity {
       } else if (m.screen == BATTERY) {
         title = "Battery";
         postInvalidateDelayed(2000); // live numbers
-        String st = Events.read(new File(BAT, "status"));
+        String st = Events.read(new File(Events.batteryDir, "status"));
         boolean charging = st.equals("Charging") || st.equals("Full");
-        text(c, Events.read(new File(BAT, "capacity")) + " %", 16, 86, 34, WHITE, Paint.Align.LEFT, 140);
+        text(c, Events.read(new File(Events.batteryDir, "capacity")) + " %", 16, 86, 34, WHITE, Paint.Align.LEFT, 140);
         text(c, st.equals("Full") ? "Full" : charging ? "Charging " + m.charge() : "Using " + m.milliamps() + " mA now", 304, 70, 18, GREY, Paint.Align.RIGHT, 160);
         int temp = m.temperature();
         // Batteries like 15 to 35 °C; from about 45 °C on, heat wears them out faster.

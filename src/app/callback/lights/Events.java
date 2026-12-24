@@ -9,6 +9,8 @@ import java.io.*;
 class Events {
   static final String CALL = "@call", MISSED = "@missed", SMS = "@sms", LOW = "@low", CHARGE = "@charge", FULL = "@full";
   static final String[][] ROWS = {{CALL, "Calls"}, {MISSED, "Missed call"}, {SMS, "SMS"}, {CHARGE, "Charging"}, {FULL, "Battery full"}, {LOW, "Battery low"}};
+  /** What the phone says about its battery. Not final, so that tests can use a folder of their own. */
+  static File batteryDir = new File("/sys/class/power_supply/battery");
   static FileObserver watch;
   static boolean plugged, full, ringing;
   static String shown = "";
@@ -23,28 +25,31 @@ class Events {
     if (watch != null) return;
     File d = dir(c); d.mkdirs();
     watch = new FileObserver(d.getPath(), FileObserver.MOVED_TO) {
-      @Override public void onEvent(int e, String name) {
-        if (name == null) return;
-        File f = new File(d, name);
-        if (number(name)) {
-          // Numbers do not stay behind. Moved away first: the next one may land here while this one is read.
-          File mine = new File(c.getFilesDir(), "number");
-          if (!f.renameTo(mine)) return; // already taken, with the event before this one
-          f = mine;
-        }
-        String v = read(f);
-        if (number(name)) f.delete();
-        event(c, name, v);
-      }
+      @Override public void onEvent(int e, String name) { arrived(c, name); }
     };
     // Left from when nobody was listening.
     for (String n : new String[]{"caller", "sender"}) new File(d, n).delete();
     new File(c.getFilesDir(), "number").delete();
     watch.startWatching();
-    String s = read(new File("/sys/class/power_supply/battery/status"));
-    full = s.equals("Full") || s.equals("Charging") && read(new File("/sys/class/power_supply/battery/capacity")).equals("100");
+    String s = read(new File(batteryDir, "status"));
+    full = s.equals("Full") || s.equals("Charging") && read(new File(batteryDir, "capacity")).equals("100");
     plugged = full || s.equals("Charging");
     battery(c, false);
+  }
+
+  /** The helper has put a file with this name in the folder. */
+  static void arrived(Context c, String name) {
+    if (name == null) return;
+    File f = new File(dir(c), name);
+    if (number(name)) {
+      // Numbers do not stay behind. Moved away first: the next one may land here while this one is read.
+      File mine = new File(c.getFilesDir(), "number");
+      if (!f.renameTo(mine)) return; // already taken, with the event before this one
+      f = mine;
+    }
+    String v = read(f);
+    if (number(name)) f.delete();
+    event(c, name, v);
   }
 
   static boolean number(String event) { return event.equals("caller") || event.equals("sender"); }
