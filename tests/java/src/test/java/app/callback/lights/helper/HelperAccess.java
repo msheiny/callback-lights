@@ -34,4 +34,7 @@ public final class HelperAccess {
   public static String chosenWifi(Context context) {
     return new Tweaks(new HelperFiles(context)).chosenWifi();
   }
+
+  /** Seconds in words. */
+  public static String duration(int seconds) { return BatteryStats.duration(seconds); }
 }

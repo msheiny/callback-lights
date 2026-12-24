@@ -243,6 +243,23 @@ The lights are driven by writing `0x<light> 0x<brightness>` to `/sys/class/leds/
 
 The website is `docs/`. After a change to the changelog, the front screen's drawing code or the font: `node dev/site.js`.
 
+## Code
+
+The app is in `src/`, in Java. `Main` is its one screen and `Listener` gets the notifications. The rest is in packages under `app.callback.lights`:
+
+| Package | What is in it |
+|---|---|
+| `rules` | the lights of each app and person, and quiet hours |
+| `player` | decides what the five lights show, and drives them |
+| `people` | contacts, and the chats that wrote lately |
+| `helper` | the files the app and the helper talk through, battery and tweaks |
+| `front` | the front screen's settings, cities and weather |
+| `updates` | looks for a new version |
+| `ui` | drawing, keys and going from page to page |
+| `ui.pages` | one class for each page |
+
+The helper is in `helper/`: `callback-lights` is the shell script, `front/` the front screen in QML, and `keys.c` the small program in C.
+
 ## Tests
 
 For the app you need JDK 21, Gradle 9.9.3 and the Android SDK with build-tools 36.0.0 and platform android-36, with `ANDROID_HOME` set to its folder:
