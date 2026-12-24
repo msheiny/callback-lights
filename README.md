@@ -278,6 +278,8 @@ node --test 'tests/*/*.test.js'
 
 The helper's script is tested under dash and bash. A shell that is not installed is skipped.
 
+GitHub Actions runs both on every pull request and on every push to `main`. It also checks the shell scripts with ShellCheck, and builds `lights.apk` and `lights-helper.rpm`, which can be downloaded from the run for 14 days.
+
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md).
