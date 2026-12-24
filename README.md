@@ -265,8 +265,10 @@ The helper is in `helper/`: `callback-lights` is the shell script, `front/` the 
 For the app you need JDK 21, Gradle 9.9.3 and the Android SDK with build-tools 36.0.0 and platform android-36, with `ANDROID_HOME` set to its folder:
 
 ```
-gradle -p tests/java test
+gradle -p tests/java check
 ```
+
+This also checks that the app uses only what Android 8 (API 26) has.
 
 For the helper, the front screen and the website you need Node 24, gcc and dash, on Linux:
 
