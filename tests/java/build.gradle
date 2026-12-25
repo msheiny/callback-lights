@@ -160,3 +160,9 @@ def android26 = tasks.register('checkAndroid26') {
   }
 }
 tasks.named('check') { dependsOn(android26) }
+
+// Downloads all that check needs. After it, check can run with --offline.
+tasks.register('downloads') {
+  def all = configurations.matching { it.canBeResolved }
+  doLast { all.each { it.files } }
+}

@@ -1,8 +1,10 @@
 dependencyResolutionManagement {
   repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
   repositories {
-    mavenCentral()
+    // Google's mirror of Maven Central, which itself often answers 429 to GitHub's shared runners.
+    maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
     google()
+    mavenCentral() // last: only for what the other two lack
   }
 }
 
