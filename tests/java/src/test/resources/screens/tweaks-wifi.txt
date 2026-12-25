@@ -1,0 +1,41 @@
+scale 1.5 1.5
+fill #ff101315
+text "Keypad light" 16 75 size=20 left #ffffffff
+line 173 62 167 68 #ffbababa stroke=2
+line 167 68 173 74 #ffbababa stroke=2
+line 295 62 301 68 #ffbababa stroke=2
+line 301 68 295 74 #ffbababa stroke=2
+text "Full" 234 75 size=19 center #ffbababa
+text "Sound out" 16 119 size=20 left #ffffffff
+line 173 106 167 112 #ffbababa stroke=2
+line 167 112 173 118 #ffbababa stroke=2
+line 295 106 301 112 #ffbababa stroke=2
+line 301 112 295 118 #ffbababa stroke=2
+text "Auto" 234 119 size=19 center #ffbababa
+save
+clip 0,134,320,178
+translate 128 156
+scale 198 30.8
+circle 0 0 r=1 #ffffffff shader=RadialGradient
+restore
+text "IPv6 on Wi-Fi" 16 163 size=20 left #ffffffff
+line 173 150 167 156 #ffffffff stroke=2
+line 167 156 173 162 #ffffffff stroke=2
+line 295 150 301 156 #ffffffff stroke=2
+line 301 156 295 162 #ffffffff stroke=2
+text "On" 234 163 size=19 center #ffd9eef0
+text "Blue light" 16 207 size=20 left #ffffffff
+line 173 194 167 200 #ffbababa stroke=2
+line 167 200 173 206 #ffbababa stroke=2
+line 295 194 301 200 #ffbababa stroke=2
+line 301 200 295 206 #ffbababa stroke=2
+text "Off" 234 207 size=19 center #ffbababa
+text "Some home routers wake the phone" 16 248 size=17 left #ffbababa
+text "every few seconds over IPv6. Off" 16 271 size=17 left #ffbababa
+text "saves battery then: on one phone" 16 294 size=17 left #ffbababa
+text "standby went from 3.5 to 5 days." 16 317 size=17 left #ffbababa
+text "Wi-Fi still works, over IPv4." 16 340 size=17 left #ffbababa
+text "Mobile data is not changed." 16 363 size=17 left #ffbababa
+text "Tweaks" 16 30 size=18 left #ff8fcdd2
+text "Back" 16 410.67 size=17 left #ff8fcdd2
+text "" 304 410.67 size=17 right #ff8fcdd2

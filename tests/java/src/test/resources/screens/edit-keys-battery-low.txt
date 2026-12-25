@@ -1,0 +1,9 @@
+start: Battery low [Back|Test] light Orange
+up: Battery low [Back|Test] Remove from list
+up ok: Notifications [Back|Quiet hours] WhatsApp, Blink, 15 s; lights/l:@low: false
+up up: Battery low [Back|Test] Brightness, Medium
+tap 160,338: Battery low [Back|Test] Brightness, Low; lights/r:@low: 2,1,1,1,0,1
+tap 160,340: Notifications [Back|Quiet hours] WhatsApp, Blink, 15 s; lights/l:@low: false
+tap 160,379: Notifications [Back|Quiet hours] WhatsApp, Blink, 15 s; lights/l:@low: false
+tap 160,381: nothing changes
+tap 100,384: Notifications [Back|Quiet hours] Battery low, Blink, 15 s

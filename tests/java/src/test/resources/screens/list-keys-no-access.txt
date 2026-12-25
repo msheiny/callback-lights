@@ -1,0 +1,19 @@
+start: Notifications [Back|] no row, To light up when a message comes,
+up: nothing changes
+down: nothing changes
+left: nothing changes
+right: nothing changes
+ok: nothing changes; opens android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
+enter: nothing changes; opens android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
+menu: nothing changes
+back: Lights [Exit|] Notifications, Needs notification access
+2: nothing changes; not handled
+0: nothing changes; not handled
+m: nothing changes; not handled
+del: nothing changes; not handled
+volume: nothing changes; not handled
+tap 160,45: nothing changes
+tap 160,47: nothing changes; opens android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
+tap 160,381: nothing changes; opens android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
+tap 100,384: Lights [Exit|] Notifications, Needs notification access
+tap 170,384: nothing changes

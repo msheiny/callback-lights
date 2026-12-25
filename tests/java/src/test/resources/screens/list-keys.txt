@@ -1,0 +1,26 @@
+start: Notifications [Back|Quiet hours] Calls, Chase, while ringing
+up: Notifications [Back|Quiet hours] Add to list, 2 not in the list
+down: Notifications [Back|Quiet hours] Missed call, Blink, until read
+left: nothing changes
+right: nothing changes
+ok: Calls [Back|Test] light Red
+enter: Calls [Back|Test] light Red
+menu: Quiet hours [Back|] Quiet hours, On
+back: Lights [Exit|] Notifications, Colours for each app
+2: nothing changes; not handled
+0: nothing changes; not handled
+m: nothing changes; not handled
+del: nothing changes; not handled
+volume: nothing changes; not handled
+up ok: Add to list [Back|] Camera, System app
+up ok back: Notifications [Back|Quiet hours] Add to list, 2 not in the list
+ok back: nothing changes
+down down ok back: Notifications [Back|Quiet hours] SMS, Blink, 15 s
+menu back: nothing changes
+tap 5,45: nothing changes
+tap 5,47: Calls [Back|Test] light Red
+tap 315,101: Calls [Back|Test] light Red
+tap 160,103: Missed call [Back|Test] light Red
+tap 160,381: Battery low [Back|Test] light Orange
+tap 100,384: Lights [Exit|] Notifications, Colours for each app
+tap 170,384: Quiet hours [Back|] Quiet hours, On

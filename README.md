@@ -233,7 +233,7 @@ You need a JDK and the Android SDK with build-tools 36.0.0 and platform android-
 ./build.sh
 ```
 
-The result is `out/lights.apk`, signed with a throwaway test key unless you set `KEYSTORE` and `KEYSTORE_PASS`. Android won't install it over a release signed with another key.
+The result is `out/lights.apk`, signed with a throwaway test key unless you set `KEYSTORE` and `KEYSTORE_PASS`. Android won't install it over a release signed with another key. `build.sh` does all of it alone: Gradle is for the [tests](#tests) only.
 
 `helper/build.sh` makes `out/lights-helper.rpm`, with `out/lights.apk` inside, so build the app first. It needs Docker, and compiles the one small program in it (`helper/keys.c`) there too. The front screen is in `helper/front/`; `node dev/front-preview.js` makes the small pictures of it for the app.
 
@@ -242,6 +242,24 @@ The result is `out/lights.apk`, signed with a throwaway test key unless you set 
 The lights are driven by writing `0x<light> 0x<brightness>` to `/sys/class/leds/aw91xxx_led/dim`, with light 0 red to 4 blue.
 
 The website is `docs/`. After a change to the changelog, the front screen's drawing code or the font: `node dev/site.js`.
+
+## Tests
+
+For the app you need JDK 21, Gradle 9.9.3 and the Android SDK with build-tools 36.0.0 and platform android-36, with `ANDROID_HOME` set to its folder:
+
+```
+gradle -p tests/java check
+```
+
+This also checks that the app uses only what Android 8 (API 26) has.
+
+For the helper, the front screen and the website you need Node 24, gcc and dash, on Linux:
+
+```
+node --test 'tests/*/*.test.js'
+```
+
+The helper's script is tested under dash and bash. A shell that is not installed is skipped.
 
 ## Changelog
 

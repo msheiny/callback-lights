@@ -1,0 +1,9 @@
+scale 1.5 1.5
+fill #ff101315
+text "71 %" 16 86 size=34 left #ffffffff
+text "Using 123 mA now" 304 70 size=18 right #ffbababa
+text "How long the battery lasts and what" 16 130 size=17 left #ffbababa
+text "uses it will show here in 10 minutes." 16 153 size=17 left #ffbababa
+text "Battery" 16 30 size=18 left #ff8fcdd2
+text "Back" 16 410.67 size=17 left #ff8fcdd2
+text "" 304 410.67 size=17 right #ff8fcdd2

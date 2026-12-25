@@ -1,0 +1,3 @@
+start: Add to list [Back|] Camera, System app
+up up: nothing changes
+ok ok: Camera [Back|Test] light Red; lights/l:com.android.camera: true

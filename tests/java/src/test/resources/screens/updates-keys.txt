@@ -1,0 +1,28 @@
+start: Updates [Back|Check now] Updates, On
+up: Updates [Back|Check now] Separate files, Not recommended. Opens GitHub
+down: Updates [Back|Check now] Lights 2.6.0 is out, Press OK to download app and helper
+left: Updates [Back|] Updates, Off; updates/on: false
+right: Updates [Back|] Updates, Off; updates/on: false
+ok: Updates [Back|] Updates, Off; updates/on: false
+enter: Updates [Back|] Updates, Off; updates/on: false
+back: Lights [Exit|] Updates, Lights 2.6.0 is out, Version 2.5.0
+2: nothing changes; not handled
+m: nothing changes; not handled
+del: nothing changes; not handled
+volume: nothing changes; not handled
+down ok: Updates [Back|Check now] Lights 2.6.0 is out, Press OK to download app and helper; opens android.intent.action.VIEW https://github.com/hozemigel/callback-lights/releases/latest/download/lights-helper.rpm
+down down ok: Updates [Back|Check now] Separate files, Not recommended. Opens GitHub; opens android.intent.action.VIEW https://github.com/hozemigel/callback-lights/releases/latest
+down left: Updates [Back|Check now] Lights 2.6.0 is out, Press OK to download app and helper
+down right: Updates [Back|Check now] Lights 2.6.0 is out, Press OK to download app and helper
+down down down: nothing changes
+down back: Lights [Exit|] Updates, Lights 2.6.0 is out, Version 2.5.0
+tap 150,47: Updates [Back|] Updates, Off; updates/on: false
+tap 199,101: Updates [Back|] Updates, Off; updates/on: false
+tap 201,60: Updates [Back|] Updates, Off; updates/on: false
+tap 100,60: nothing changes
+tap 5,103: nothing changes; opens android.intent.action.VIEW https://github.com/hozemigel/callback-lights/releases/latest/download/lights-helper.rpm
+tap 319,157: nothing changes; opens android.intent.action.VIEW https://github.com/hozemigel/callback-lights/releases/latest/download/lights-helper.rpm
+tap 160,159: nothing changes; opens android.intent.action.VIEW https://github.com/hozemigel/callback-lights/releases/latest
+tap 160,213: nothing changes; opens android.intent.action.VIEW https://github.com/hozemigel/callback-lights/releases/latest
+tap 160,215: nothing changes
+tap 100,420: Lights [Exit|] Updates, Lights 2.6.0 is out, Version 2.5.0

@@ -1,0 +1,21 @@
+start: Front screen [Back|Help] no row, Clock, messages, calls, alarm, music
+up: nothing changes
+down: nothing changes
+left: nothing changes
+right: nothing changes
+ok: Helper [Back|Download] no row, The helper adds calls, SMS and
+enter: Helper [Back|Download] no row, The helper adds calls, SMS and
+menu: What it shows [Back| ▼] no row, Clock
+back: Lights [Exit|] Front screen, Clock, music, messages. Needs the helper
+2: nothing changes; not handled
+0: nothing changes; not handled
+m: nothing changes; not handled
+del: nothing changes; not handled
+volume: nothing changes; not handled
+ok back: nothing changes
+menu back: nothing changes
+tap 160,45: nothing changes
+tap 160,47: Helper [Back|Download] no row, The helper adds calls, SMS and
+tap 160,381: Helper [Back|Download] no row, The helper adds calls, SMS and
+tap 100,384: Lights [Exit|] Front screen, Clock, music, messages. Needs the helper
+tap 170,384: What it shows [Back| ▼] no row, Clock

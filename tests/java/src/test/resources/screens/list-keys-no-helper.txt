@@ -1,0 +1,6 @@
+start: Notifications [Back|Quiet hours] Calls, SMS, charging, Install the helper
+ok: Helper [Back|Download] no row, The helper adds calls, SMS and
+ok back: nothing changes
+down ok: WhatsApp [Back|Test] light Green
+up ok: Add to list [Back|] Camera, System app
+tap 160,60: Helper [Back|Download] no row, The helper adds calls, SMS and

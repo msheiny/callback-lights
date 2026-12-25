@@ -1,0 +1,25 @@
+start: Weather [Back|Remove] Zagreb, Shows first, Croatia
+up: Weather [Back|Remove] Boston, Massachusetts, United States
+down: Weather [Back|Remove] Oslo, Norway
+left: nothing changes
+right: nothing changes
+ok: Front screen [Back|Help] Weather, Zagreb; front: id=<now>\n
+enter: Front screen [Back|Help] Weather, Zagreb; front: id=<now>\n
+menu: Weather [Back|Remove] Oslo, Shows first, Norway; front: id=<now>\nplace=Oslo|59.91|10.75\ncity=Oslo|59.91|10.75\nplaces=Oslo|59.91|10.75;Boston|42.36|-71.06|F\nwhere=Norway;Massachusetts, United States\n
+back: Front screen [Back|Help] Weather, Zagreb
+2: nothing changes; not handled
+0: nothing changes; not handled
+m: nothing changes; not handled
+del: nothing changes; not handled
+volume: nothing changes; not handled
+down ok: Front screen [Back|Help] Weather, Oslo; front: id=<now>\nplace=Oslo|59.91|10.75\ncity=Oslo|59.91|10.75\n
+down menu: Weather [Back|Remove] Boston, Massachusetts, United States; front: id=<now>\nplaces=Zagreb|45.81|15.98;Boston|42.36|-71.06|F\nwhere=Croatia;Massachusetts, United States\n
+down down menu: Weather [Back|Remove] Oslo, Norway; front: id=<now>\nplaces=Zagreb|45.81|15.98;Oslo|59.91|10.75\nwhere=Croatia;Norway\n
+tap 5,45: nothing changes
+tap 5,47: Front screen [Back|Help] Weather, Zagreb; front: id=<now>\n
+tap 315,101: Front screen [Back|Help] Weather, Zagreb; front: id=<now>\n
+tap 160,103: Front screen [Back|Help] Weather, Oslo; front: id=<now>\nplace=Oslo|59.91|10.75\ncity=Oslo|59.91|10.75\n
+tap 160,213: Front screen [Back|Help] Weather, Boston; front: id=<now>\nplace=Boston|42.36|-71.06|F\ncity=Boston|42.36|-71.06|F\n
+tap 160,215: nothing changes
+tap 100,384: Front screen [Back|Help] Weather, Zagreb
+tap 170,384: Weather [Back|Remove] Oslo, Shows first, Norway; front: id=<now>\nplace=Oslo|59.91|10.75\ncity=Oslo|59.91|10.75\nplaces=Oslo|59.91|10.75;Boston|42.36|-71.06|F\nwhere=Norway;Massachusetts, United States\n

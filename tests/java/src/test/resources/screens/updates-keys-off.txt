@@ -1,0 +1,6 @@
+start: Updates [Back|] Updates, Off
+menu: nothing changes
+down: nothing changes
+up: nothing changes
+tap 200,120: nothing changes
+tap 170,420: nothing changes

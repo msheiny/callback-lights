@@ -7,13 +7,15 @@ import java.io.*;
 
 /** Drives the five lights. One thing plays at a time; the newest wins, except that nothing interrupts a ringing call. */
 class Player {
-  static final String FILE = "/sys/class/leds/aw91xxx_led/dim";
+  /** Not final, so that tests can use a file of their own. */
+  static String FILE = "/sys/class/leds/aw91xxx_led/dim";
   /** After this long an "until read" rule stops moving and just stays lit, so the phone can sleep. */
   static final long MOVE_MAX = 10 * 60000, FOREVER = Long.MAX_VALUE / 2;
   static final int[] LEVEL = {0x18, 0x60, 0xff};
   static final String AMBIENT = "@ambient";
 
-  static final Handler h;
+  /** Not final, so that tests can use the main looper. */
+  static Handler h;
   static { HandlerThread t = new HandlerThread("lights"); t.start(); h = new Handler(t.getLooper()); }
   static final Runnable TICK = Player::tick, RESUME = Player::resume;
   static final int[] now = {-1, -1, -1, -1, -1};

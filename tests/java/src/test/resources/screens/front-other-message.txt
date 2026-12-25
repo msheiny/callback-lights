@@ -1,0 +1,54 @@
+scale 1.5 1.5
+fill #ff101315
+text "Front screen" 16 67.5 size=20 left #ffffffff
+line 173 54.5 167 60.5 #ffbababa stroke=2
+line 167 60.5 173 66.5 #ffbababa stroke=2
+line 295 54.5 301 60.5 #ffbababa stroke=2
+line 301 60.5 295 66.5 #ffbababa stroke=2
+text "On" 234 67.5 size=19 center #ffbababa
+text "Signal, Wi-Fi" 16 104.5 size=20 left #ffffffff
+line 173 91.5 167 97.5 #ffbababa stroke=2
+line 167 97.5 173 103.5 #ffbababa stroke=2
+line 295 91.5 301 97.5 #ffbababa stroke=2
+line 301 97.5 295 103.5 #ffbababa stroke=2
+text "Hidden" 234 104.5 size=19 center #ffbababa
+text "Apps" 16 141.5 size=20 left #ffffffff
+line 173 128.5 167 134.5 #ffbababa stroke=2
+line 167 134.5 173 140.5 #ffbababa stroke=2
+line 295 128.5 301 134.5 #ffbababa stroke=2
+line 301 134.5 295 140.5 #ffbababa stroke=2
+text "My apps" 234 141.5 size=19 center #ffbababa
+text "Names" 16 178.5 size=20 left #ffffffff
+line 173 165.5 167 171.5 #ffbababa stroke=2
+line 167 171.5 173 177.5 #ffbababa stroke=2
+line 295 165.5 301 171.5 #ffbababa stroke=2
+line 301 171.5 295 177.5 #ffbababa stroke=2
+text "Hidden" 234 178.5 size=19 center #ffbababa
+save
+clip 0,190,320,227
+translate 128 208.5
+scale 198 25.9
+circle 0 0 r=1 #ffffffff shader=RadialGradient
+restore
+text "New message" 16 215.5 size=20 left #ffffffff
+line 173 202.5 167 208.5 #ffffffff stroke=2
+line 167 208.5 173 214.5 #ffffffff stroke=2
+line 295 202.5 301 208.5 #ffffffff stroke=2
+line 301 208.5 295 214.5 #ffffffff stroke=2
+text "Stays dark" 234 215.5 size=19 center #ffd9eef0
+text "Weather" 16 252.5 size=20 left #ffffffff
+line 173 239.5 167 245.5 #ffbababa stroke=2
+line 167 245.5 173 251.5 #ffbababa stroke=2
+line 295 239.5 301 245.5 #ffbababa stroke=2
+line 301 245.5 295 251.5 #ffbababa stroke=2
+text "Off" 234 252.5 size=19 center #ffbababa
+rect 15.33,273.33,102,381.33 #ff343a3d
+rect 16,274,101.33,380.67 #ff000000
+text "Lights up: the closed phone" 118 289 size=16 left #ffbababa
+text "shows it for ten seconds, but" 118 310 size=16 left #ffbababa
+text "not in quiet hours." 118 331 size=16 left #ffbababa
+text "Stays dark: you see it when" 118 352 size=16 left #ffbababa
+text "you press a volume key." 118 373 size=16 left #ffbababa
+text "Front screen" 16 30 size=18 left #ff8fcdd2
+text "Back" 16 410.67 size=17 left #ff8fcdd2
+text "Help" 304 410.67 size=17 right #ff8fcdd2

@@ -1,0 +1,20 @@
+scale 1.5 1.5
+fill #ff101315
+text "71 %" 16 86 size=34 left #ffffffff
+text "Using 123 mA now" 304 70 size=18 right #ffbababa
+text "Since unplugged" 16 136 size=15 left #ff8fcdd2
+text "Time" 16 164 size=17 left #ffbababa
+text "10 h 0 min" 304 164 size=17 right #ffffffff
+text "Battery used" 16 190 size=17 left #ffbababa
+text "12 %" 304 190 size=17 right #ffffffff
+text "Full battery lasts" 16 216 size=17 left #ffbababa
+text "3.5 days" 304 216 size=17 right #ffffffff
+text "Sleeping" 16 242 size=17 left #ffbababa
+text "90 % of the time" 304 242 size=17 right #ffffffff
+text "Wake-ups" 16 268 size=17 left #ffbababa
+text "25 an hour" 304 268 size=17 right #ffffffff
+text "Mostly from" 16 294 size=17 left #ffbababa
+text "Mobile network" 304 294 size=17 right #ffffffff
+text "Battery" 16 30 size=18 left #ff8fcdd2
+text "Back" 16 410.67 size=17 left #ff8fcdd2
+text "" 304 410.67 size=17 right #ff8fcdd2

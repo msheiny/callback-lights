@@ -1,0 +1,59 @@
+scale 1.5 1.5
+fill #ff101315
+circle 44 76 r=16 #4dc4605a
+text "Red" 44 116 size=14 center #ffbababa
+circle 102 76 r=16 #ffcb8850
+line 96 76 100 81 #ff101315 stroke=3
+line 100 81 109 71 #ff101315 stroke=3
+text "Orange" 102 116 size=14 center #ffffffff
+circle 160 76 r=16 #4dcdb260
+text "Yellow" 160 116 size=14 center #ffbababa
+circle 218 76 r=16 #4d68a874
+text "Green" 218 116 size=14 center #ffbababa
+circle 276 76 r=16 #ff5a98bb
+line 270 76 274 81 #ff101315 stroke=3
+line 274 81 283 71 #ff101315 stroke=3
+text "Blue" 276 116 size=14 center #ffffffff
+text "Lights" 16 157 size=20 left #ffffffff
+line 173 144 167 150 #ffbababa stroke=2
+line 167 150 173 156 #ffbababa stroke=2
+line 295 144 301 150 #ffbababa stroke=2
+line 301 150 295 156 #ffbababa stroke=2
+text "Off" 234 157 size=19 center #ffbababa
+text "Mode" 16 189 size=20 left #ffffffff
+line 173 176 167 182 #ffbababa stroke=2
+line 167 182 173 188 #ffbababa stroke=2
+line 295 176 301 182 #ffbababa stroke=2
+line 301 182 295 188 #ffbababa stroke=2
+text "Fade" 234 189 size=19 center #ffbababa
+text "Time" 16 221 size=20 left #ffffffff
+line 173 208 167 214 #ffbababa stroke=2
+line 167 214 173 220 #ffbababa stroke=2
+line 295 208 301 214 #ffbababa stroke=2
+line 301 214 295 220 #ffbababa stroke=2
+text "5 s" 234 221 size=19 center #ffbababa
+text "Speed" 16 253 size=20 left #ffffffff
+line 173 240 167 246 #ffbababa stroke=2
+line 167 246 173 252 #ffbababa stroke=2
+line 295 240 301 246 #ffbababa stroke=2
+line 301 246 295 252 #ffbababa stroke=2
+text "Fast" 234 253 size=19 center #ffbababa
+text "Brightness" 16 285 size=20 left #ffffffff
+line 173 272 167 278 #ffbababa stroke=2
+line 167 278 173 284 #ffbababa stroke=2
+line 295 272 301 278 #ffbababa stroke=2
+line 301 278 295 284 #ffbababa stroke=2
+text "High" 234 285 size=19 center #ffbababa
+text "Add a person" 16 317 size=20 left #ffffffff
+line 295 304 301 310 #ffbababa stroke=2
+line 301 310 295 316 #ffbababa stroke=2
+save
+clip 0,326,320,358
+translate 128 342
+scale 198 22.4
+circle 0 0 r=1 #ffffffff shader=RadialGradient
+restore
+text "Remove from list" 16 349 size=20 left #ffffffff
+text "Mail" 16 30 size=18 left #ff8fcdd2
+text "Back" 16 410.67 size=17 left #ff8fcdd2
+text "Test" 304 410.67 size=17 right #ff8fcdd2

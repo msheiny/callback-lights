@@ -1,0 +1,162 @@
+// Unit tests for the app, on the desktop JVM with Robolectric. The APK is built by build.sh, not here.
+//   ANDROID_HOME   the SDK, with build-tools 36.0.0 and platform android-36
+// Run: gradle -p tests/java check
+import java.time.Duration
+import org.gradle.api.artifacts.transform.*
+
+plugins { id 'java' }
+
+def app = file('../..')
+def sdk = System.getenv('ANDROID_HOME')
+if (!sdk) throw new GradleException('Set ANDROID_HOME to the Android SDK')
+def aapt2 = "$sdk/build-tools/36.0.0/aapt2"
+def androidJar = files("$sdk/platforms/android-36/android.jar")
+
+sourceSets.main.java.srcDirs = ["$app/src"]
+
+// The Android versions the tests run on, by sdk. The last part of each version belongs to the Robolectric release.
+def androidVersions = [26: '8.0.0_r4-robolectric-r1-i7', 34: '14-robolectric-10818077-i7']
+androidVersions.keySet().each { configurations.create("android$it") { transitive = false } }
+
+// Robolectric uses two Android libraries. They come as .aar files, with the classes in a jar inside.
+abstract class ClassesOfAar implements TransformAction<TransformParameters.None> {
+  @InputArtifact abstract Provider<FileSystemLocation> getAar()
+
+  void transform(TransformOutputs outputs) {
+    def file = aar.get().asFile
+    def jar = outputs.file(file.name.replace('.aar', '.jar'))
+    new java.util.zip.ZipFile(file).withCloseable { zip ->
+      jar.bytes = zip.getInputStream(zip.getEntry('classes.jar')).bytes
+    }
+  }
+}
+def artifactType = Attribute.of('artifactType', String)
+[configurations.testCompileClasspath, configurations.testRuntimeClasspath].each {
+  it.attributes.attribute(artifactType, 'jar')
+}
+
+configurations {
+  animalSniffer
+  android26Names { transitive = false }
+}
+
+dependencies {
+  compileOnly androidJar
+  animalSniffer 'org.codehaus.mojo:animal-sniffer:1.30.0'
+  android26Names 'net.sf.androidscents.signature:android-api-level-26:8.0.0_r2@signature'
+  testImplementation 'junit:junit:4.13.2'
+  testImplementation 'org.robolectric:robolectric:4.18.1'
+  testImplementation androidJar // the test runner needs its names; the code that runs is Robolectric's own
+  androidVersions.each { api, version -> add("android$api", "org.robolectric:android-all-instrumented:$version") }
+  registerTransform(ClassesOfAar) {
+    from.attribute(artifactType, 'aar')
+    to.attribute(artifactType, 'jar')
+  }
+}
+
+// The same language level and class path as in build.sh.
+tasks.withType(JavaCompile).configureEach {
+  sourceCompatibility = targetCompatibility = '11'
+  options.encoding = 'UTF-8'
+  options.compilerArgs << '-Xlint:-options'
+}
+
+def generated = layout.buildDirectory.dir('android')
+
+// The real manifest, resources and assets, packed as in build.sh.
+def resources = tasks.register('packResources') {
+  inputs.files("$app/AndroidManifest.xml", aapt2, androidJar)
+  inputs.dir("$app/res")
+  inputs.dir("$app/assets")
+  outputs.file(generated.map { it.file('resources.apk') })
+  def dir = generated.get().asFile
+  def exec = project.objects.newInstance(Execs).exec
+  doLast {
+    exec.exec { commandLine aapt2, 'compile', '--dir', "$app/res", '-o', "$dir/res.zip" }
+    exec.exec {
+      commandLine aapt2, 'link', '-o', "$dir/resources.apk", '-I', androidJar.singleFile,
+        '--manifest', "$app/AndroidManifest.xml", '-A', "$app/assets", "$dir/res.zip"
+    }
+  }
+}
+
+interface Execs { @javax.inject.Inject ExecOperations getExec() }
+
+// Tells Robolectric where they are, in the file the Android Gradle plugin would write.
+def config = tasks.register('robolectricConfig') {
+  def dir = generated.map { it.dir('config') }
+  outputs.dir(dir)
+  def text = """\
+    android_custom_package=app.callback.lights
+    android_merged_manifest=$app/AndroidManifest.xml
+    android_merged_assets=$app/assets
+    android_resource_apk=${generated.get().asFile}/resources.apk
+    """.stripIndent()
+  inputs.property('text', text)
+  doLast {
+    def f = dir.get().file('com/android/tools/test_config.properties').asFile
+    f.parentFile.mkdirs()
+    f.setText(text, 'UTF-8')
+  }
+}
+sourceSets.test.output.dir(config)
+
+def runtimes = tasks.register('androidRuntimes', Sync) {
+  androidVersions.keySet().each { from configurations["android$it"] }
+  into generated.map { it.dir('runtimes') }
+}
+
+tasks.named('test') {
+  inputs.files(resources, runtimes)
+  systemProperty 'robolectric.offline', 'true'
+  systemProperty 'robolectric.dependency.dir', generated.get().dir('runtimes').asFile.path
+  // Real text widths, fonts and pixels.
+  systemProperty 'robolectric.graphicsMode', 'NATIVE'
+  // No test reaches the internet: every request the app makes fails at once.
+  systemProperty 'https.proxyHost', '127.0.0.1'
+  systemProperty 'https.proxyPort', '1'
+  systemProperty 'user.timezone', 'UTC'
+  systemProperty 'user.language', 'en'
+  systemProperty 'user.country', 'US'
+  // With -Dgoldens.write=true the screen tests write their golden files instead of comparing: see ScreenGoldens.
+  systemProperty 'goldens.write', providers.systemProperty('goldens.write').getOrElse('false')
+  maxHeapSize = '2g'
+  timeout = Duration.ofMinutes(10) // a test that hangs fails
+  testLogging {
+    events 'failed', 'skipped'
+    exceptionFormat = 'full'
+  }
+  addTestListener(new TestListener() {
+    void beforeSuite(TestDescriptor suite) { }
+    void beforeTest(TestDescriptor test) { }
+    void afterTest(TestDescriptor test, TestResult result) { }
+    void afterSuite(TestDescriptor suite, TestResult result) {
+      if (suite.parent) return
+      println "${result.testCount} tests, ${result.failedTestCount} failed, ${result.skippedTestCount} skipped"
+    }
+  })
+}
+
+// Robolectric runs on the desktop's Java, which has more in java.* than Android 8. This finds what is missing there.
+def android26 = tasks.register('checkAndroid26') {
+  def classes = sourceSets.main.output.classesDirs
+  def names = configurations.android26Names
+  def sniffer = configurations.animalSniffer
+  inputs.files(classes, names, sniffer)
+  doLast {
+    def urls = sniffer.files.collect { it.toURI().toURL() } as URL[]
+    new URLClassLoader(urls, ClassLoader.platformClassLoader).withCloseable { loader ->
+      def make = { name, Object... args ->
+        loader.loadClass("org.codehaus.mojo.animal_sniffer.$name").newInstance(args)
+      }
+      names.singleFile.withInputStream { input ->
+        def own = ['app.callback.lights.*'] as Set // the app's classes are not Android's
+        def checker = make('SignatureChecker', input, own, make('logging.PrintWriterLogger', System.out))
+        checker.sourcePath = [new File(app, 'src')]
+        checker.process(classes.singleFile)
+        if (checker.signatureBroken) throw new GradleException('The app uses what Android 8 (API 26) does not have')
+      }
+    }
+  }
+}
+tasks.named('check') { dependsOn(android26) }

@@ -1,0 +1,20 @@
+scale 1.5 1.5
+fill #ff101315
+text "Zagreb" 36 71 size=22 left #ffffffff
+text "" 36 90 size=15 left #ffbababa
+save
+clip 0,102,320,158
+translate 128 130
+scale 198 39.2
+circle 0 0 r=1 #ffffffff shader=RadialGradient
+restore
+circle 21 130 r=5 #ffffffff
+text "Oslo" 36 127 size=22 left #ffffffff
+text "Shows first, Norway" 36 146 size=15 left #ffd9eef0
+text "Add a city" 36 183 size=22 left #ffffffff
+text "Up to three" 36 202 size=15 left #ffbababa
+text "OK: this city shows first. The" 16 248 size=17 left #ffbababa
+text "others are the pages after it." 16 271 size=17 left #ffbababa
+text "Weather" 16 30 size=18 left #ff8fcdd2
+text "Back" 16 410.67 size=17 left #ff8fcdd2
+text "Remove" 304 410.67 size=17 right #ff8fcdd2

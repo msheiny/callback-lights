@@ -1,0 +1,11 @@
+scale 1.5 1.5
+fill #ff101315
+text "71 %" 16 86 size=34 left #ffffffff
+text "Using 123 mA now" 304 70 size=18 right #ffbababa
+text "Battery 25 °C" 304 94 size=18 right #ffbababa
+text "To see how long the battery lasts" 16 130 size=17 left #ffbababa
+text "and what uses it, install the" 16 153 size=17 left #ffbababa
+text "helper. Press OK." 16 176 size=17 left #ffbababa
+text "Battery" 16 30 size=18 left #ff8fcdd2
+text "Back" 16 410.67 size=17 left #ff8fcdd2
+text "" 304 410.67 size=17 right #ff8fcdd2

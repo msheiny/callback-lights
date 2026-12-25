@@ -1,0 +1,3 @@
+start: Type your city [Back|] no row, Type its first letters, as in an old
+back: Weather [Back|] Add a city, Up to three
+m back: nothing changes

@@ -1,0 +1,3 @@
+start: Updates [Back|Check now] Updates, On
+down ok: Updates [Back|Check now] Lights 2.6.0 is out, Press OK to download; opens android.intent.action.VIEW https://github.com/hozemigel/callback-lights/releases/latest/download/lights.apk
+down down ok: Updates [Back|Check now] Separate files, Not recommended. Opens GitHub; opens android.intent.action.VIEW https://github.com/hozemigel/callback-lights/releases/latest

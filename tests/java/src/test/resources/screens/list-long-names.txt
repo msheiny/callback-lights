@@ -1,0 +1,49 @@
+scale 1.5 1.5
+fill #ff101315
+text "Charging" 36 71 size=22 left #ffffffff
+text "Fade, all the time" 36 90 size=15 left #ffbababa
+circle 248 74 r=4 #ffc4605a
+circle 261 74 r=4 #ff343a3d
+circle 274 74 r=4 #ff343a3d
+circle 287 74 r=4 #ff343a3d
+circle 300 74 r=4 #ff343a3d
+text "Battery full" 36 127 size=22 left #ffffffff
+text "Steady, all the time" 36 146 size=15 left #ffbababa
+circle 248 130 r=4 #ff343a3d
+circle 261 130 r=4 #ff343a3d
+circle 274 130 r=4 #ff343a3d
+circle 287 130 r=4 #ff68a874
+circle 300 130 r=4 #ff343a3d
+text "Battery low" 36 183 size=22 left #ffffffff
+text "Blink, 15 s" 36 202 size=15 left #ffbababa
+circle 248 186 r=4 #ff343a3d
+circle 261 186 r=4 #ffcb8850
+circle 274 186 r=4 #ff343a3d
+circle 287 186 r=4 #ff343a3d
+circle 300 186 r=4 #ff343a3d
+save
+clip 0,214,320,270
+translate 128 242
+scale 198 39.2
+circle 0 0 r=1 #ffffffff shader=RadialGradient
+restore
+circle 21 242 r=5 #ffffffff
+text "An app with quite a…" 36 239 size=22 left #ffffffff
+text "No lights" 36 258 size=15 left #ffd9eef0
+circle 248 242 r=4 #ff343a3d
+circle 261 242 r=4 #ff343a3d
+circle 274 242 r=4 #ff343a3d
+circle 287 242 r=4 #ff343a3d
+circle 300 242 r=4 #ff343a3d
+text "Someone with a…" 56 295 size=22 left #ffffffff
+text "No lights" 56 314 size=15 left #ffbababa
+circle 248 298 r=4 #ff343a3d
+circle 261 298 r=4 #ff343a3d
+circle 274 298 r=4 #ff343a3d
+circle 287 298 r=4 #ff343a3d
+circle 300 298 r=4 #ff343a3d
+text "Add to list" 36 351 size=22 left #ffffffff
+text "1 not in the list" 36 370 size=15 left #ffbababa
+text "Notifications" 16 30 size=18 left #ff8fcdd2
+text "Back" 16 410.67 size=17 left #ff8fcdd2
+text "Quiet hours" 304 410.67 size=17 right #ff8fcdd2

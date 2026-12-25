@@ -1,0 +1,17 @@
+start: Helper [Back|Update] no row, The helper 2.4.0 is installed.
+up: crashes
+down: crashes
+left: nothing changes
+right: nothing changes
+ok: nothing changes; opens android.intent.action.VIEW https://github.com/hozemigel/callback-lights/releases/latest/download/lights-helper.rpm
+enter: nothing changes; opens android.intent.action.VIEW https://github.com/hozemigel/callback-lights/releases/latest/download/lights-helper.rpm
+menu: nothing changes; opens android.intent.action.VIEW https://github.com/hozemigel/callback-lights/releases/latest/download/lights-helper.rpm
+back: Lights [Exit|] Helper, Older than Lights. Update it
+2: nothing changes; not handled
+0: nothing changes; not handled
+m: nothing changes; not handled
+del: nothing changes; not handled
+volume: nothing changes; not handled
+tap 160,200: nothing changes; opens android.intent.action.VIEW https://github.com/hozemigel/callback-lights/releases/latest/download/lights-helper.rpm
+tap 100,420: Lights [Exit|] Helper, Older than Lights. Update it
+tap 170,420: nothing changes; opens android.intent.action.VIEW https://github.com/hozemigel/callback-lights/releases/latest/download/lights-helper.rpm

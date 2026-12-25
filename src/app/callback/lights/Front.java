@@ -113,22 +113,27 @@ class Front {
 
   /** Cities that begin like this, from open-meteo.com as the forecast is: place, name, where it is. Null without internet. */
   static List<String[]> cities(String typed) {
-    List<String[]> l = new ArrayList<>();
     try {
       HttpURLConnection c = (HttpURLConnection) new URL("https://geocoding-api.open-meteo.com/v1/search?count=20&language=en&format=json&name=" + URLEncoder.encode(typed, "UTF-8")).openConnection();
       c.setConnectTimeout(15000); c.setReadTimeout(15000); c.setRequestProperty("User-Agent", "Lights");
       ByteArrayOutputStream o = new ByteArrayOutputStream();
       try (InputStream in = c.getInputStream()) { byte[] b = new byte[8192]; for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n); }
       finally { c.disconnect(); }
-      JSONArray a = new JSONObject(o.toString("UTF-8")).optJSONArray("results");
-      for (int i = 0; a != null && i < a.length(); i++) {
-        JSONObject r = a.getJSONObject(i);
-        if (!r.optString("feature_code", "PPL").startsWith("PPL")) continue; // an airport, a mountain
-        String name = r.getString("name").replaceAll("[|;\"\\\\\\p{Cntrl}]", " ").trim(), region = r.optString("admin1"), country = r.optString("country");
-        l.add(new String[]{String.format(Locale.US, "%s|%.2f|%.2f%s", name, r.getDouble("latitude"), r.getDouble("longitude"), FAHRENHEIT.contains(r.optString("country_code")) ? "|F" : ""),
-          name, region.isEmpty() || region.equals(name) ? country : region + ", " + country});
-      }
-      return l;
+      return parseCities(o.toString("UTF-8"));
     } catch (IOException | JSONException e) { return null; }
+  }
+
+  /** The cities in an answer from open-meteo.com. */
+  static List<String[]> parseCities(String json) throws JSONException {
+    List<String[]> l = new ArrayList<>();
+    JSONArray a = new JSONObject(json).optJSONArray("results");
+    for (int i = 0; a != null && i < a.length(); i++) {
+      JSONObject r = a.getJSONObject(i);
+      if (!r.optString("feature_code", "PPL").startsWith("PPL")) continue; // an airport, a mountain
+      String name = r.getString("name").replaceAll("[|;\"\\\\\\p{Cntrl}]", " ").trim(), region = r.optString("admin1"), country = r.optString("country");
+      l.add(new String[]{String.format(Locale.US, "%s|%.2f|%.2f%s", name, r.getDouble("latitude"), r.getDouble("longitude"), FAHRENHEIT.contains(r.optString("country_code")) ? "|F" : ""),
+        name, region.isEmpty() || region.equals(name) ? country : region + ", " + country});
+    }
+    return l;
   }
 }

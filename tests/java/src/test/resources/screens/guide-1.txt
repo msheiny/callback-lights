@@ -1,0 +1,27 @@
+scale 1.5 1.5
+fill #ff101315
+rect 15.33,47.33,102,155.33 #ff343a3d
+rect 16,48,101.33,154.67 #ff000000
+bitmap 128x160/83136a71 from=all to=16,48,101.33,154.67 #ff000000 sharp
+text "Messages, missed calls" 118 68 size=18 left #ffffffff
+text "Volume down: clear it." 118 92 size=16 left #ffbababa
+text "It asks first: down again is" 118 113 size=16 left #ffbababa
+text "yes, up is no." 118 134 size=16 left #ffbababa
+rect 15.33,159.33,102,267.33 #ff343a3d
+rect 16,160,101.33,266.67 #ff000000
+bitmap 128x160/7e8df5ab from=all to=16,160,101.33,266.67 #ff000000 sharp
+text "Calls" 118 180 size=18 left #ffffffff
+text "Who is calling, also from" 118 204 size=16 left #ffbababa
+text "WhatsApp and other apps." 118 225 size=16 left #ffbababa
+text "Open the phone to answer." 118 246 size=16 left #ffbababa
+rect 15.33,271.33,102,379.33 #ff343a3d
+rect 16,272,101.33,378.67 #ff000000
+bitmap 128x160/bae35abd from=all to=16,272,101.33,378.67 #ff000000 sharp
+text "Alarm" 118 292 size=18 left #ffffffff
+text "When it rings, volume up or" 118 316 size=16 left #ffbababa
+text "down snoozes it. You set it" 118 337 size=16 left #ffbababa
+text "in the phone's own Clock." 118 358 size=16 left #ffbababa
+text "▲ ▼" 304 410.67 size=15 right #ff8fcdd2
+text "What it shows" 16 30 size=18 left #ff8fcdd2
+text "Back" 16 410.67 size=17 left #ff8fcdd2
+text "" 304 410.67 size=17 right #ff8fcdd2

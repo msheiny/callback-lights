@@ -1,0 +1,47 @@
+scale 1.5 1.5
+fill #ff101315
+circle 44 76 r=16 #ffc4605a
+circle 44 76 r=21 #ffffffff stroke=2
+text "Red" 44 116 size=14 center #ffffffff
+circle 102 76 r=16 #4dcb8850
+text "Orange" 102 116 size=14 center #ffbababa
+circle 160 76 r=16 #4dcdb260
+text "Yellow" 160 116 size=14 center #ffbababa
+circle 218 76 r=16 #4d68a874
+text "Green" 218 116 size=14 center #ffbababa
+circle 276 76 r=16 #4d5a98bb
+text "Blue" 276 116 size=14 center #ffbababa
+text "Lights" 16 161.5 size=20 left #ffffffff
+line 173 148.5 167 154.5 #ffbababa stroke=2
+line 167 154.5 173 160.5 #ffbababa stroke=2
+line 295 148.5 301 154.5 #ffbababa stroke=2
+line 301 154.5 295 160.5 #ffbababa stroke=2
+text "On" 234 161.5 size=19 center #ffbababa
+text "Mode" 16 202.5 size=20 left #ffffffff
+line 173 189.5 167 195.5 #ffbababa stroke=2
+line 167 195.5 173 201.5 #ffbababa stroke=2
+line 295 189.5 301 195.5 #ffbababa stroke=2
+line 301 195.5 295 201.5 #ffbababa stroke=2
+text "Steady" 234 202.5 size=19 center #ffbababa
+text "Time" 16 243.5 size=20 left #ffffffff
+line 173 230.5 167 236.5 #ffbababa stroke=2
+line 167 236.5 173 242.5 #ffbababa stroke=2
+line 295 230.5 301 236.5 #ffbababa stroke=2
+line 301 236.5 295 242.5 #ffbababa stroke=2
+text "15 s" 234 243.5 size=19 center #ffbababa
+text "Speed" 16 284.5 size=20 left #ffffffff
+line 173 271.5 167 277.5 #ffbababa stroke=2
+line 167 277.5 173 283.5 #ffbababa stroke=2
+line 295 271.5 301 277.5 #ffbababa stroke=2
+line 301 277.5 295 283.5 #ffbababa stroke=2
+text "Normal" 234 284.5 size=19 center #ffbababa
+text "Brightness" 16 325.5 size=20 left #ffffffff
+line 173 312.5 167 318.5 #ffbababa stroke=2
+line 167 318.5 173 324.5 #ffbababa stroke=2
+line 295 312.5 301 318.5 #ffbababa stroke=2
+line 301 318.5 295 324.5 #ffbababa stroke=2
+text "Medium" 234 325.5 size=19 center #ffbababa
+text "Remove from list" 16 366.5 size=20 left #ffffffff
+text "Mia" 16 30 size=18 left #ff8fcdd2
+text "Back" 16 410.67 size=17 left #ff8fcdd2
+text "Test" 304 410.67 size=17 right #ff8fcdd2

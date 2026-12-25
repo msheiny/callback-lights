@@ -1,0 +1,7 @@
+Front screen, Off
+Notifications, Colours for each app
+Tweaks, Keypad backlight and more
+Battery, 71 %, using 123 mA
+Helper, Older than Lights. Update it
+Updates, Off. GitHub is not asked, Version 2.5.0
+Front screen, Off

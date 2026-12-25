@@ -1,0 +1,21 @@
+start: Tweaks [Back|] no row, Tweaks need the helper, because
+up: nothing changes
+down: nothing changes
+left: nothing changes
+right: nothing changes
+ok: Helper [Back|Download] no row, The helper adds calls, SMS and
+enter: Helper [Back|Download] no row, The helper adds calls, SMS and
+menu: nothing changes
+back: Lights [Exit|] Tweaks, Keypad backlight. Needs the helper
+2: nothing changes; not handled
+0: nothing changes; not handled
+m: nothing changes; not handled
+del: nothing changes; not handled
+volume: nothing changes; not handled
+ok back: nothing changes
+ok menu: Helper [Back|Download] no row, The white page stays empty. That is; opens android.intent.action.VIEW https://github.com/hozemigel/callback-lights/releases/latest/download/lights-helper.rpm
+tap 160,45: nothing changes
+tap 160,47: Helper [Back|Download] no row, The helper adds calls, SMS and
+tap 160,381: Helper [Back|Download] no row, The helper adds calls, SMS and
+tap 100,384: Lights [Exit|] Tweaks, Keypad backlight. Needs the helper
+tap 170,420: nothing changes

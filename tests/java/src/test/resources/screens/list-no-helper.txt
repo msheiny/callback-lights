@@ -1,0 +1,30 @@
+scale 1.5 1.5
+fill #ff101315
+save
+clip 0,46,320,102
+translate 128 74
+scale 198 39.2
+circle 0 0 r=1 #ffffffff shader=RadialGradient
+restore
+circle 21 74 r=5 #ffffffff
+text "Calls, SMS, charging" 36 71 size=22 left #ffffffff
+text "Install the helper" 36 90 size=15 left #ffd9eef0
+text "WhatsApp" 36 127 size=22 left #ffffffff
+text "Blink, 15 s" 36 146 size=15 left #ffbababa
+circle 248 130 r=4 #ff343a3d
+circle 261 130 r=4 #ff343a3d
+circle 274 130 r=4 #ff343a3d
+circle 287 130 r=4 #ff68a874
+circle 300 130 r=4 #ff343a3d
+text "Mail" 36 183 size=22 left #ffffffff
+text "No lights" 36 202 size=15 left #ffbababa
+circle 248 186 r=4 #ff343a3d
+circle 261 186 r=4 #ff343a3d
+circle 274 186 r=4 #ff343a3d
+circle 287 186 r=4 #ff343a3d
+circle 300 186 r=4 #ff343a3d
+text "Add to list" 36 239 size=22 left #ffffffff
+text "2 not in the list" 36 258 size=15 left #ffbababa
+text "Notifications" 16 30 size=18 left #ff8fcdd2
+text "Back" 16 410.67 size=17 left #ff8fcdd2
+text "Quiet hours" 304 410.67 size=17 right #ff8fcdd2

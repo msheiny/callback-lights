@@ -1,0 +1,13 @@
+Mia Q, Wrote recently
+right: Ana P, Wrote recently
+right: Ana, Contact
+right: Bela, Contact
+right: mama, Contact
+right: Mia Q, Wrote recently
+left: mama, Contact
+left: Bela, Contact
+left: Ana, Contact
+down: ante, Contact
+left: Ana P, Wrote recently
+left: Mia Q, Wrote recently
+left: mama, Contact
