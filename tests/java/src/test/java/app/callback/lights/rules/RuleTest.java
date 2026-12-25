@@ -1,8 +1,10 @@
-package app.callback.lights;
+package app.callback.lights.rules;
 
 import static org.junit.Assert.*;
 
 import android.content.SharedPreferences;
+import app.callback.lights.LocalTime;
+import app.callback.lights.TestPhone;
 import java.util.stream.Collectors;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -20,25 +22,26 @@ public class RuleTest {
   private SharedPreferences prefs() { return phone.context().getSharedPreferences("lights", 0); }
   private void stored(String key, String value) { prefs().edit().putString(key, value).commit(); }
   private String stored(String key) { return prefs().getString(key, null); }
-  private Rule load(String key) { return Rule.load(phone.context(), key); }
+  private RuleStore rules() { return new RuleStore(phone.context()); }
+  private Rule load(String key) { return rules().load(key); }
   private String loaded(String key) { return describe(load(key)); }
-  private String find(String pkg, String id, String name) { return Rule.find(phone.context(), pkg, id, name); }
-  private void addPerson(String key, String name) { Rule.addPerson(phone.context(), key, name); }
+  private String find(String pkg, String id, String name) { return rules().findPerson(pkg, id, name); }
+  private void addPerson(String key, String name) { rules().savePerson(key, name); }
 
   private String people(String pkg) {
-    return Rule.people(phone.context(), pkg).stream().map(p -> p[0] + "=" + p[1]).collect(Collectors.joining(" "));
+    return rules().people(pkg).stream().map(p -> p.key + "=" + p.name).collect(Collectors.joining(" "));
   }
 
-  private Boolean listed(String pkg) { return Rule.listed(phone.context(), pkg); }
-  private boolean own(String pkg) { return Rule.own(phone.context(), pkg); }
-  private String quietHours() { return Rule.quiet(phone.context()); }
-  private long untilQuiet() { return Rule.untilQuiet(phone.context()); }
+  private Boolean listed(String pkg) { return rules().listed(pkg); }
+  private boolean own(String pkg) { return rules().hasRule(pkg); }
+  private String quietHours() { return new QuietHours(phone.context()).format(); }
+  private long untilQuiet() { return new QuietHours(phone.context()).millisUntilStart(); }
 
   private static long untilQuiet(int from, int to, int hour, int minute) {
-    return Rule.untilQuiet(from, to, hour * 60 + minute);
+    return QuietHours.millisUntilStart(from, to, hour * 60 + minute);
   }
 
-  private static String time(int t, String key) { return Rule.time(t, key); }
+  private static String time(int t, String key) { return RuleLabels.time(t, key); }
 
   private static Rule rule(int lamps, int mode, int time, int speed, int level, boolean on) {
     Rule r = new Rule();
@@ -78,8 +81,8 @@ public class RuleTest {
   }
 
   @Test public void savesInThisFormat() {
-    rule(31, 3, 4, 2, 0, true).save(phone.context(), "com.example");
-    rule(1, 0, 0, 1, 2, false).save(phone.context(), "com.example/id 7");
+    rules().save("com.example", rule(31, 3, 4, 2, 0, true));
+    rules().save("com.example/id 7", rule(1, 0, 0, 1, 2, false));
     assertEquals("31,3,4,2,0,1", stored("r:com.example"));
     assertEquals("1,0,0,1,2,0", stored("r:com.example/id 7"));
     assertEquals("lamps=31 mode=3 time=4 speed=2 level=0 on=true", loaded("com.example"));
@@ -133,10 +136,10 @@ public class RuleTest {
 
   @Test public void remembersWhatIsOnTheList() {
     assertNull(listed("a"));
-    Rule.list(phone.context(), "a", false);
+    rules().setListed("a", false);
     assertEquals(false, listed("a"));
     assertFalse(prefs().getBoolean("l:a", true));
-    Rule.list(phone.context(), "a", true);
+    rules().setListed("a", true);
     assertEquals(true, listed("a"));
     assertNull(listed("b"));
   }
@@ -153,13 +156,13 @@ public class RuleTest {
   // ---- people ----
 
   @Test public void keysOfPeople() {
-    assertEquals("a.b/c", Rule.person("a.b", "c"));
-    assertTrue(Rule.isPerson("a.b/c"));
-    assertFalse(Rule.isPerson("a.b"));
-    assertFalse(Rule.isPerson("/c"));
-    assertEquals("a.b", Rule.app("a.b/c/d"));
-    assertEquals("a.b", Rule.app("a.b"));
-    assertEquals("/c", Rule.app("/c"));
+    assertEquals("a.b/c", RuleKeys.person("a.b", "c"));
+    assertTrue(RuleKeys.isPerson("a.b/c"));
+    assertFalse(RuleKeys.isPerson("a.b"));
+    assertFalse(RuleKeys.isPerson("/c"));
+    assertEquals("a.b", RuleKeys.appOf("a.b/c/d"));
+    assertEquals("a.b", RuleKeys.appOf("a.b"));
+    assertEquals("/c", RuleKeys.appOf("/c"));
   }
 
   @Test public void listsPeopleByNameWithoutCase() {
@@ -180,7 +183,7 @@ public class RuleTest {
     stored("r:a/1", "1,1,1,1,1,1");
     stored("r:a/2", "2,1,1,1,1,1");
     stored("r:a", "3,1,1,1,1,1");
-    Rule.removePerson(phone.context(), "a/1");
+    rules().removePerson("a/1");
     assertEquals("a/2=Bea", people("a"));
     assertNull(stored("r:a/1"));
     assertEquals("2,1,1,1,1,1", stored("r:a/2"));
@@ -233,14 +236,14 @@ public class RuleTest {
   }
 
   @Test public void sumsUp() {
-    assertEquals("Steady, 5 s", rule(1, 0, 0, 0, 0, true).summary("a"));
-    assertEquals("Blink, 15 s", rule(1, 1, 1, 0, 0, true).summary("a"));
-    assertEquals("Fade, until read", rule(1, 2, 4, 0, 0, true).summary("a/Ann"));
-    assertEquals("Chase, while ringing", rule(1, 3, 4, 0, 0, true).summary("@call/Ann"));
-    assertEquals("Steady, all the time", rule(1, 0, 4, 0, 0, true).summary("@full"));
-    assertEquals("No lights", rule(0, 1, 1, 0, 0, true).summary("a"));
-    assertEquals("Off", rule(1, 1, 1, 0, 0, false).summary("a"));
-    assertEquals("Off", rule(0, 1, 1, 0, 0, false).summary("a"));
+    assertEquals("Steady, 5 s", RuleLabels.summary(rule(1, 0, 0, 0, 0, true), "a"));
+    assertEquals("Blink, 15 s", RuleLabels.summary(rule(1, 1, 1, 0, 0, true), "a"));
+    assertEquals("Fade, until read", RuleLabels.summary(rule(1, 2, 4, 0, 0, true), "a/Ann"));
+    assertEquals("Chase, while ringing", RuleLabels.summary(rule(1, 3, 4, 0, 0, true), "@call/Ann"));
+    assertEquals("Steady, all the time", RuleLabels.summary(rule(1, 0, 4, 0, 0, true), "@full"));
+    assertEquals("No lights", RuleLabels.summary(rule(0, 1, 1, 0, 0, true), "a"));
+    assertEquals("Off", RuleLabels.summary(rule(1, 1, 1, 0, 0, false), "a"));
+    assertEquals("Off", RuleLabels.summary(rule(0, 1, 1, 0, 0, false), "a"));
   }
 
   // ---- how it moves ----

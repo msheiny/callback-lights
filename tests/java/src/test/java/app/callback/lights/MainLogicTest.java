@@ -9,6 +9,20 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.ResolveInfo;
 import android.content.Intent;
+import app.callback.lights.helper.Battery;
+import app.callback.lights.helper.HelperAccess;
+import app.callback.lights.helper.Tweaks;
+import app.callback.lights.people.RecentChatsAccess;
+import app.callback.lights.rules.RuleOwner;
+import app.callback.lights.ui.Candidate;
+import app.callback.lights.ui.KeypadTyping;
+import app.callback.lights.ui.Session;
+import app.callback.lights.ui.UiAccess;
+import app.callback.lights.ui.pages.NotificationsPage;
+import app.callback.lights.ui.pages.PagesAccess;
+import app.callback.lights.ui.pages.PeoplePage;
+import app.callback.lights.updates.Updates;
+import app.callback.lights.updates.UpdatesAccess;
 import java.nio.file.Files;
 import java.time.Duration;
 import java.util.List;
@@ -41,32 +55,38 @@ public class MainLogicTest {
     return main;
   }
 
-  private static boolean newer(String a, String than) { return Main.newer(a, than); }
-  private static String redirect(String to) { return Main.versionFromRedirect(to); }
-  private boolean canNotify(String pkg) { return Main.canNotify(phone.context().getPackageManager(), pkg); }
+  private Session session() { return main().navigator.session; }
+  private Updates updater() { return session().updates; }
+  private static boolean newer(String a, String than) { return UpdatesAccess.isNewer(a, than); }
+  private static String redirect(String to) { return UpdatesAccess.fromLink(to); }
+  private boolean canNotify(String pkg) { return UiAccess.canNotify(phone.context().getPackageManager(), pkg); }
 
-  private static String list(List<String[]> l) {
-    return l.stream().map(e -> String.join(" / ", e)).collect(Collectors.joining("\n"));
+  private static String rows(List<RuleOwner> l) {
+    return l.stream().map(e -> e.key + " / " + e.name).collect(Collectors.joining("\n"));
   }
 
-  private String downloads() { return list(main().downloads()); }
-  private String updates() { return main().updatesSummary(); }
-  private String keypad() { return Main.KEYPAD_NAMES[main().keypad()]; }
-  private String sound() { return Main.SOUND_NAMES[main().sound()]; }
-
-  private void tweak(int row, int d) {
-    main().sel = row;
-    main().tweak(d);
+  private static String list(List<Candidate> l) {
+    return l.stream().map(e -> e.key + " / " + e.name + " / " + e.reason).collect(Collectors.joining("\n"));
   }
+
+  private String downloads() {
+    return updater().downloads().stream().map(d -> d.title + " / " + d.link + " / " + d.hint)
+      .collect(Collectors.joining("\n"));
+  }
+
+  private String updates() { return updater().summary(); }
+  private String keypad() { return Tweaks.KEYPAD_NAMES[session().tweaks.keypadLight()]; }
+  private String sound() { return Tweaks.SOUND_NAMES[session().tweaks.sound()]; }
+  private void tweak(int row, int d) { PagesAccess.tweak(main().navigator, row, d); }
 
   private String apps() {
-    main().loadApps();
-    return list(main().apps);
+    session().apps.load();
+    return rows(session().apps.rows());
   }
 
   private String more() {
-    main().loadApps();
-    return list(main().more);
+    session().apps.load();
+    return list(session().apps.unlisted());
   }
 
   private SharedPreferences.Editor prefs() { return phone.context().getSharedPreferences("lights", 0).edit(); }
@@ -102,10 +122,10 @@ public class MainLogicTest {
   }
 
   @Test public void numbers() {
-    assertEquals(12, Main.num("12"));
-    assertEquals(7, Main.num(" 07 "));
-    assertEquals(-1, Main.num("-1"));
-    for (String s : new String[]{"", "x", "1a", "1.0", "99999999999"}) assertEquals(s, 0, Main.num(s));
+    assertEquals(12, UpdatesAccess.number("12"));
+    assertEquals(7, UpdatesAccess.number(" 07 "));
+    assertEquals(-1, UpdatesAccess.number("-1"));
+    for (String s : new String[]{"", "x", "1a", "1.0", "99999999999"}) assertEquals(s, 0, UpdatesAccess.number(s));
   }
 
   @Test public void theVersionInALink() {
@@ -120,13 +140,13 @@ public class MainLogicTest {
   }
 
   @Test public void durations() {
-    assertEquals("0 min", Main.duration(0));
-    assertEquals("0 min", Main.duration(59));
-    assertEquals("1 min", Main.duration(60));
-    assertEquals("59 min", Main.duration(3599));
-    assertEquals("1 h 0 min", Main.duration(3600));
-    assertEquals("25 h 1 min", Main.duration(25 * 3600 + 119));
-    assertEquals("0 min", Main.duration(-1));
+    assertEquals("0 min", HelperAccess.duration(0));
+    assertEquals("0 min", HelperAccess.duration(59));
+    assertEquals("1 min", HelperAccess.duration(60));
+    assertEquals("59 min", HelperAccess.duration(3599));
+    assertEquals("1 h 0 min", HelperAccess.duration(3600));
+    assertEquals("25 h 1 min", HelperAccess.duration(25 * 3600 + 119));
+    assertEquals("0 min", HelperAccess.duration(-1));
   }
 
   // ---- updates ----
@@ -177,7 +197,7 @@ public class MainLogicTest {
     latest(version());
     // The last answer still counts after a check that failed.
     assertEquals("Up to date", updates());
-    main().checkStart = android.os.SystemClock.uptimeMillis();
+    UpdatesAccess.startCheck(updater());
     assertEquals("Checking...", updates());
     ShadowSystemClock.advanceBy(Duration.ofMillis(1199));
     assertEquals("Checking...", updates());
@@ -187,12 +207,12 @@ public class MainLogicTest {
 
   /** Without internet, as here, the time of the check is not kept: the next look at Lights asks again. */
   @Test public void aCheckThatFails() throws Exception {
-    main().check(true);
-    assertFalse("off: it does not ask", main().checking);
+    updater().checkNow();
+    assertFalse("off: it does not ask", UpdatesAccess.isChecking(updater()));
     updatePrefs().edit().putBoolean("on", true).putString("latest", "1.0").commit();
-    main().check(false);
-    for (int i = 0; i < 1000 && main().checking; i++) Thread.sleep(10);
-    assertFalse(main().checking);
+    updater().checkDaily();
+    for (int i = 0; i < 1000 && UpdatesAccess.isChecking(updater()); i++) Thread.sleep(10);
+    assertFalse(UpdatesAccess.isChecking(updater()));
     assertTrue(updatePrefs().getBoolean("failed", false));
     assertEquals("1.0", updatePrefs().getString("latest", null));
     assertFalse(updatePrefs().contains("checked"));
@@ -202,21 +222,21 @@ public class MainLogicTest {
     main();
     long now = System.currentTimeMillis(), day = 24 * 3600 * 1000L;
     updatePrefs().edit().putBoolean("on", true).putLong("checked", now - day + 60000).commit();
-    main().check(false);
-    assertFalse(main().checking);
+    updater().checkDaily();
+    assertFalse(UpdatesAccess.isChecking(updater()));
     assertFalse(updatePrefs().contains("failed"));
   }
 
   @Test public void aHelperFromBeforeTheApp() throws Exception {
-    assertFalse("no helper", main().helperBehind());
+    assertFalse("no helper", updater().isHelperBehindApp());
     phone.helper("helper", "1");
-    assertTrue(main().helperBehind());
+    assertTrue(updater().isHelperBehindApp());
     phone.helper("helper", "");
-    assertTrue(main().helperBehind());
+    assertTrue(updater().isHelperBehindApp());
     phone.helper("helper", version());
-    assertFalse(main().helperBehind());
+    assertFalse(updater().isHelperBehindApp());
     phone.helper("helper", "999");
-    assertFalse(main().helperBehind());
+    assertFalse(updater().isHelperBehindApp());
   }
 
   // ---- tweaks ----
@@ -279,20 +299,20 @@ public class MainLogicTest {
   }
 
   @Test public void switchesWifiAndTheBlueLight() throws Exception {
-    assertEquals("", main().wifi());
+    assertEquals("", HelperAccess.chosenWifi(phone.context()));
     tweak(2, 1);
     assertEquals("off\n", file("wifi-ipv6"));
     tweak(2, 1);
     assertEquals("on\n", file("wifi-ipv6"));
     tweak(2, -1);
     assertEquals("off\n", file("wifi-ipv6"));
-    assertFalse(main().blue());
+    assertFalse(session().tweaks.isBlueLightOn());
     tweak(3, 1);
     assertEquals("on\n", file("blue-light"));
-    assertTrue(main().blue());
+    assertTrue(session().tweaks.isBlueLightOn());
     tweak(3, -1);
     assertEquals("off\n", file("blue-light"));
-    assertFalse(main().blue());
+    assertFalse(session().tweaks.isBlueLightOn());
   }
 
   @Test public void saysWhenATweakCouldNotBeSaved() {
@@ -311,63 +331,64 @@ public class MainLogicTest {
       {"headphone", "Headphones"}, {"earpiece", "Earpiece"}, {"speaker2", "speaker2"}, {"", ""}};
     for (String[] r : routes) {
       phone.helper("route", r[0]);
-      assertEquals(r[1], main().soundNow());
+      assertEquals(r[1], session().tweaks.soundRoute());
     }
-    assertFalse(main().noBluetooth());
+    assertFalse(session().tweaks.isBluetoothMissing());
     phone.helper("bluetooth", "no");
-    assertTrue(main().noBluetooth());
+    assertTrue(session().tweaks.isBluetoothMissing());
     phone.helper("bluetooth", "yes");
-    assertFalse(main().noBluetooth());
+    assertFalse(session().tweaks.isBluetoothMissing());
   }
 
   // ---- battery ----
 
   @Test public void current() {
-    assertEquals(0, main().milliamps());
+    assertEquals(0, Battery.milliamps());
     String[][] values = {{"-123999", "123"}, {"999", "0"}, {"1500000", "1500"}, {"x", "0"}, {"9999999999", "0"}};
     for (String[] v : values) {
       phone.battery("current_now", v[0]);
-      assertEquals(v[0], Integer.parseInt(v[1]), main().milliamps());
+      assertEquals(v[0], Integer.parseInt(v[1]), Battery.milliamps());
     }
   }
 
   @Test public void power() {
     phone.battery("current_now", "1500000");
-    assertEquals("1500 mA", main().charge());
+    assertEquals("1500 mA", Battery.chargingSpeed());
     phone.battery("voltage_now", "4200000");
-    assertEquals("6.3 W", main().charge());
+    assertEquals("6.3 W", Battery.chargingSpeed());
     phone.battery("voltage_now", "");
-    assertEquals("1500 mA", main().charge());
+    assertEquals("1500 mA", Battery.chargingSpeed());
     phone.battery("voltage_now", "0");
-    assertEquals("0.0 W", main().charge());
+    assertEquals("0.0 W", Battery.chargingSpeed());
   }
 
   @Test public void temperature() {
-    assertEquals(-99, main().temperature());
+    assertEquals(-99, Battery.temperature());
     String[][] values = {{"314", "31"}, {"315", "32"}, {"-4", "0"}, {"-55", "-5"}, {"x", "-99"}};
     for (String[] v : values) {
       phone.battery("temp", v[0]);
-      assertEquals(v[0], Integer.parseInt(v[1]), main().temperature());
+      assertEquals(v[0], Integer.parseInt(v[1]), Battery.temperature());
     }
   }
 
   @Test public void whatTheHelperCounted() {
-    assertEquals("{}", main().batteryStats().toString());
+    assertEquals("{}", HelperAccess.batteryStats(phone.context()).toString());
     phone.helper("battery-stats", "time=60 awake=5 bad=x =3 alone a==4 neg=-1 time2=1=2 big=99999999999");
-    assertEquals("{awake=5, neg=-1, time=60}", new TreeMap<>(main().batteryStats()).toString());
+    assertEquals("{awake=5, neg=-1, time=60}",
+      new TreeMap<>(HelperAccess.batteryStats(phone.context())).toString());
   }
 
   @Test public void asksForNumbersEveryFiveSeconds() throws Exception {
     main();
     ShadowSystemClock.advanceBy(Duration.ofSeconds(5));
-    main().ask();
+    session().battery.requestStats();
     String first = file("battery-ask");
     assertTrue(first, first.matches("\\d+\n"));
     ShadowSystemClock.advanceBy(Duration.ofMillis(4999));
-    main().ask();
+    session().battery.requestStats();
     assertEquals(first, file("battery-ask"));
     ShadowSystemClock.advanceBy(Duration.ofMillis(1));
-    main().ask();
+    session().battery.requestStats();
     assertEquals(Long.parseLong(first.trim()) + 5000 + "\n", file("battery-ask"));
   }
 
@@ -445,23 +466,26 @@ public class MainLogicTest {
 
   /** On the page where a person is picked for this app; those found are in chats. */
   private void people(String pkg) {
-    main().home(pkg);
-    main().open(main().sel);
-    main().people();
+    NotificationsPage.open(main().navigator, pkg);
+    main().navigator.page().ok();
+    PeoplePage.open(main().navigator);
   }
 
-  private String found() { return list(main().chats); }
-  private void press(int digit, long when) { main().press(digit, when); }
+  private PeoplePage page() { return (PeoplePage) main().navigator.page(); }
+  private String found() { return list(PagesAccess.matching(page())); }
+  private void type(String s) { PagesAccess.type(page(), s); }
+  private void press(int digit, long when) { typing.press(digit, when); }
+  private KeypadTyping typing = new KeypadTyping();
 
   @Test public void peopleWhoWroteThenContacts() {
     install("a.bee", "Bee", 30, false);
     AddressBook.install().add("Ann", "1").add("Mia", "2").add("Zed", "3").add("Has", "4");
     prefs().putString("n:a.bee/9", "Has").putString("n:a.bee/Named", "Named").commit();
-    Listener.recent.put("a.bee/1", "Old");
-    Listener.recent.put("other/1", "Other");
-    Listener.recent.put("a.bee/2", "Mia");
-    Listener.recent.put("a.bee/9", "Has");
-    Listener.recent.put("a.bee/5", "Named");
+    RecentChatsAccess.chats.put("a.bee/1", "Old");
+    RecentChatsAccess.chats.put("other/1", "Other");
+    RecentChatsAccess.chats.put("a.bee/2", "Mia");
+    RecentChatsAccess.chats.put("a.bee/9", "Has");
+    RecentChatsAccess.chats.put("a.bee/5", "Named");
     people("a.bee");
     assertEquals(
       "a.bee/2 / Mia / Wrote recently\na.bee/1 / Old / Wrote recently\n"
@@ -472,38 +496,37 @@ public class MainLogicTest {
   @Test public void typesWithTheNumberKeys() {
     main();
     press(2, 1000);
-    assertEquals("a", main().typed);
+    assertEquals("a", typing.text());
     press(2, 1999);
-    assertEquals("b", main().typed);
+    assertEquals("b", typing.text());
     press(2, 2500);
-    assertEquals("c", main().typed);
+    assertEquals("c", typing.text());
     press(2, 3000);
-    assertEquals("2", main().typed);
+    assertEquals("2", typing.text());
     press(2, 3500);
-    assertEquals("around again", "a", main().typed);
+    assertEquals("around again", "a", typing.text());
     press(2, 4500);
-    assertEquals("a second later is a new letter", "aa", main().typed);
+    assertEquals("a second later is a new letter", "aa", typing.text());
     press(3, 4501);
-    assertEquals("aad", main().typed);
+    assertEquals("aad", typing.text());
     press(0, 4502);
-    assertEquals("aad ", main().typed);
+    assertEquals("aad ", typing.text());
     press(1, 4503);
     press(1, 4504);
-    assertEquals("aad 1", main().typed);
-    main().erase();
-    assertEquals("aad ", main().typed);
+    assertEquals("aad 1", typing.text());
+    typing.erase();
+    assertEquals("aad ", typing.text());
     press(1, 4505);
-    assertEquals("aad 1", main().typed);
+    assertEquals("aad 1", typing.text());
     String first = "", last = "";
     for (int k = 0; k < 10; k++) {
-      main().lastKey = -1;
-      main().type("");
+      typing = new KeypadTyping();
       press(k, 0);
-      first += main().typed;
+      first += typing.text();
       while (true) {
-        String s = main().typed;
+        String s = typing.text();
         press(k, 0);
-        if (k == 1 || first.charAt(k) == main().typed.charAt(0)) {
+        if (k == 1 || first.charAt(k) == typing.text().charAt(0)) {
           last += s;
           break;
         }
@@ -517,30 +540,30 @@ public class MainLogicTest {
     install("a.bee", "Bee", 30, false);
     AddressBook.install().add("Ann Lee", "1").add("Bob", "2").add("Lena", "3");
     people("a.bee");
-    main().type("le");
+    type("le");
     assertEquals("a.bee/Ann Lee / Ann Lee / Contact\na.bee/Lena / Lena / Contact", found());
-    main().type("x");
+    type("x");
     assertEquals("", found());
-    main().letter(1);
-    assertEquals("nobody to go to", 0, main().sel);
+    page().change(1);
+    assertEquals("nobody to go to", 0, UiAccess.selected(page()));
   }
 
   @Test public void goesFromLetterToLetter() {
     install("a.bee", "Bee", 30, false);
     AddressBook.install().add("Ann", "1").add("abe", "2").add("Bob", "3").add("Cat", "4").add("Cid", "5");
-    Listener.recent.put("a.bee/1", "Amy");
+    RecentChatsAccess.chats.put("a.bee/1", "Amy");
     people("a.bee"); // Amy who wrote, then abe Ann Bob Cat Cid
     String at = "";
     for (int i = 0; i < 5; i++) {
-      at += main().sel;
-      main().letter(1);
+      at += UiAccess.selected(page());
+      page().change(1);
     }
     assertEquals("01340", at);
-    main().sel = 0;
+    UiAccess.select(page(), 0);
     at = "";
     for (int i = 0; i < 5; i++) {
-      main().letter(-1);
-      at += main().sel;
+      page().change(-1);
+      at += UiAccess.selected(page());
     }
     assertEquals("43104", at);
   }
@@ -548,12 +571,12 @@ public class MainLogicTest {
   @Test public void aPersonStartsWithTheRuleOfTheApp() {
     install("a.bee", "Bee", 30, false);
     prefs().putString("r:a.bee", "5,2,3,0,2,0").commit();
-    Listener.recent.put("a.bee/7", "Mia");
+    RecentChatsAccess.chats.put("a.bee/7", "Mia");
     people("a.bee");
-    main().addPerson(1); // there is no second one
+    PagesAccess.add(page(), 1); // there is no second one
     SharedPreferences p = phone.context().getSharedPreferences("lights", 0);
     assertFalse(p.contains("r:a.bee/7"));
-    main().addPerson(0);
+    PagesAccess.add(page(), 0);
     assertEquals("the same, but on", "5,2,3,0,2,1", p.getString("r:a.bee/7", null));
     assertEquals("Mia", p.getString("n:a.bee/7", null));
     assertEquals("5,2,3,0,2,0", p.getString("r:a.bee", null));

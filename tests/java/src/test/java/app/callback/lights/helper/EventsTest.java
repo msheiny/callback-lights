@@ -1,4 +1,4 @@
-package app.callback.lights;
+package app.callback.lights.helper;
 
 import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
@@ -6,6 +6,10 @@ import static org.robolectric.Shadows.shadowOf;
 import android.content.SharedPreferences;
 import android.os.FileObserver;
 import android.os.Looper;
+import app.callback.lights.AddressBook;
+import app.callback.lights.LocalTime;
+import app.callback.lights.TestPhone;
+import app.callback.lights.player.PlayerAccess;
 import java.io.File;
 import java.time.Duration;
 import org.junit.Before;
@@ -31,8 +35,13 @@ public class EventsTest {
 
   // ---- the app's classes, in one place ----
 
-  private void start() { Events.start(phone.context()); }
-  private void arrived(String name) { Events.arrived(phone.context(), name); }
+  private HelperEvents events() { return HelperEvents.get(phone.context()); }
+  private HelperFiles files() { return new HelperFiles(phone.context()); }
+  private void start() { events().start(); }
+
+  private void arrived(String name) {
+    new EventWatcher(files(), events()::handle).onEvent(FileObserver.MOVED_TO, name);
+  }
 
   /** The helper puts this file in the folder, and the app is told. */
   private void event(String name, String value) {
@@ -40,11 +49,11 @@ public class EventsTest {
     arrived(name);
   }
 
-  private void inTheFolder(String name) { Events.watch.onEvent(FileObserver.MOVED_TO, name); }
+  private void inTheFolder(String name) { events().watcher.onEvent(FileObserver.MOVED_TO, name); }
 
-  private static String playing() {
+  private String playing() {
     shadowOf(Looper.getMainLooper()).idle();
-    return Player.key == null ? "" : Player.key + " " + Player.rule.lamps;
+    return PlayerAccess.playing(phone.context());
   }
 
   private void person(String key, String name, String rule) {
@@ -58,21 +67,21 @@ public class EventsTest {
   // ---- the folder ----
 
   @Test public void theHelperIsThereWhenItsFileIs() {
-    assertFalse(Events.helper(phone.context()));
+    assertFalse(files().isHelperInstalled());
     phone.helper("helper", "");
-    assertTrue(Events.helper(phone.context()));
+    assertTrue(files().isHelperInstalled());
   }
 
   @Test public void readsTheFirstLine() {
     File f = phone.file("x");
-    assertEquals("", Events.read(f));
+    assertEquals("", HelperFiles.firstLine(f));
     TestPhone.write(f, " a b \nc");
-    assertEquals("a b", Events.read(f));
+    assertEquals("a b", HelperFiles.firstLine(f));
     TestPhone.write(f, "");
-    assertEquals("", Events.read(f));
+    assertEquals("", HelperFiles.firstLine(f));
     assertTrue(f.delete());
     assertTrue(f.mkdir());
-    assertEquals("", Events.read(f));
+    assertEquals("", HelperFiles.firstLine(f));
   }
 
   @Test public void startClearsNumbersLeftBehind() {
@@ -89,9 +98,9 @@ public class EventsTest {
   @Test public void startMakesTheFolderAndListens() {
     start();
     assertTrue(inbox("").isDirectory());
-    FileObserver first = Events.watch;
+    FileObserver first = events().watcher;
     start();
-    assertSame(first, Events.watch);
+    assertSame(first, events().watcher);
     phone.helper("sms", "1");
     inTheFolder("sms");
     assertEquals("@sms 16", playing());
@@ -103,9 +112,9 @@ public class EventsTest {
     event("caller", "+381 60");
     assertFalse(inbox("caller").exists());
     assertFalse(phone.file("number").exists());
-    assertEquals("+381 60", Events.caller);
+    assertEquals("+381 60", events().caller);
     arrived("caller");
-    assertEquals("already taken", "+381 60", Events.caller);
+    assertEquals("already taken", "+381 60", events().caller);
     event("sender", "+381 61");
     assertFalse(inbox("sender").exists());
     assertFalse(phone.file("number").exists());
@@ -368,10 +377,10 @@ public class EventsTest {
   @Test public void aChangedRuleShowsAtOnce() {
     event("charger", "on");
     prefs().putString("r:@charge", "3,0,4,1,1,1").commit();
-    Events.battery(phone.context(), false);
+    events().ruleChanged("@charge");
     assertEquals("@ambient 3", playing());
     prefs().putString("r:@charge", "3,0,0,1,1,1").commit();
-    Events.battery(phone.context(), false);
+    events().ruleChanged("@charge");
     assertEquals("one for some seconds waits for the next change", "", playing());
   }
 

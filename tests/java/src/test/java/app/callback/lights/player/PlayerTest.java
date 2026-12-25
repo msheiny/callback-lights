@@ -1,10 +1,14 @@
-package app.callback.lights;
+package app.callback.lights.player;
 
 import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.os.Looper;
 import android.os.PowerManager;
+import app.callback.lights.LedLog;
+import app.callback.lights.LocalTime;
+import app.callback.lights.TestPhone;
+import app.callback.lights.rules.Rule;
 import java.time.Duration;
 import org.junit.After;
 import org.junit.Before;
@@ -56,26 +60,27 @@ public class PlayerTest {
   }
 
   private void play(Rule r, String key) {
-    Player.play(phone.context(), r, key);
+    player().play(r, key);
     idle();
   }
 
   private void ambient(Rule r) {
-    Player.ambient(phone.context(), r);
+    player().setAmbient(r);
     idle();
   }
 
   private void stop(String key) {
-    Player.stop(key);
+    player().stop(key);
     idle();
   }
 
   private void read(String key) {
-    Player.read(key);
+    player().markRead(key);
     idle();
   }
 
-  private static String playing() { return Player.key; }
+  private String playing() { return player().key; }
+  private Player player() { return Player.get(phone.context()); }
 
   private static void idle() { shadowOf(Looper.getMainLooper()).idle(); }
   private static void pass(long ms) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); }
@@ -175,9 +180,9 @@ public class PlayerTest {
   }
 
   @Test public void knowsWhetherItCanWrite() {
-    assertTrue(Player.reachable());
+    assertTrue(player().canReachLamps());
     assertTrue(phone.led().delete());
-    assertFalse(Player.reachable());
+    assertFalse(player().canReachLamps());
   }
 
   // ---- what plays ----
