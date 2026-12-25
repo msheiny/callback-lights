@@ -235,7 +235,7 @@ You need a JDK and the Android SDK with build-tools 36.0.0 and platform android-
 
 The result is `out/lights.apk`, signed with a throwaway test key unless you set `KEYSTORE` and `KEYSTORE_PASS`. Android won't install it over a release signed with another key. `build.sh` does all of it alone: Gradle is for the [tests](#tests) only.
 
-`helper/build.sh` makes `out/lights-helper.rpm`, with `out/lights.apk` inside, so build the app first. It needs Docker, and compiles the one small program in it (`helper/keys/`) there too. The front screen is in `helper/front/`; `node dev/front-preview.js` makes the small pictures of it for the app.
+`helper/build.sh` makes `out/lights-helper.rpm`, with `out/lights.apk` inside, so build the app first. It needs Docker or Podman (rootless works), and compiles the one small program in it (`helper/keys/`) there too. The front screen is in `helper/front/`; `node dev/front-preview.js` makes the small pictures of it for the app.
 
 `PHONE=<ip> dev/install.sh` installs the app and the helper over SSH. It needs root login by key.
 
